@@ -46,15 +46,45 @@ showRoute();
 document.documentElement.classList.add("ready");
 window.addEventListener("hashchange", showRoute);
 
+// The build streams the media after the layout. A tab can be opened before its
+// bytes arrive, so refresh only elements still pointing at that asset.
+const packed = document.documentElement.hasAttribute("data-packed");
+const offline = location.protocol === "file:";
+const pictures = new Map();
+const recordings = new Map();
+function mediaUrl(encoded, type) {
+  const data = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
+  return URL.createObjectURL(new Blob([data], { type }));
+}
+function updateImage(image, key) {
+  image.dataset.shot = key;
+  const original = "assets/" + key + ".webp";
+  const source = pictures.get(key) || (!packed && original);
+  if (source) image.src = source;
+  else image.removeAttribute("src");
+  const link = image.closest("a.capture");
+  if (link) link.href = offline && source ? source : original;
+  if (image.closest("#viewer")) byId("viewer").querySelector(".original").href = offline && source ? source : original;
+}
+function addShot(key, data) {
+  const source = mediaUrl(data, "image/webp");
+  pictures.set(key, source);
+  buttons("img[data-shot]").filter(image => image.dataset.shot === key)
+    .forEach(image => updateImage(image, key));
+  buttons("video[data-cover]").filter(video => video.dataset.cover === key)
+    .forEach(video => { video.poster = source; });
+}
+
 // Product screenshots and full-size preview
 const galleries = [
   {
     attribute: "data-gallery",
     id: "karmapp",
     shots: {
-      analysis: ["karmapp-analysis", "能力分析雷达图", "雷达图对比了不同技巧的表现，帮助玩家找到短板。"],
-      recommend: ["karmapp-recommend", "练习推荐页面", "根据目标成绩与当前表现，获取练习曲目建议。"],
-      home: ["karmapp-home", "Karmapp 启动界面", "Karmapp 已上线版本的启动界面。"]
+      canvas: ["karmapp-canvas", "Canvas 谱面预览", byId("karmapp-caption").textContent],
+      search: ["karmapp-search", "通过歌名、别名或曲速查找谱面", "忘了完整歌名，可以搜别名。想练快歌，可以按每分钟的节拍数（BPM）查找，再筛选难度。"],
+      analysis: ["karmapp-analysis", "不同按键技巧和协调能力的雷达图", "看橙色雷达图。这名玩家擅长连续扫过相邻按键，手要大幅移动时表现相对弱，下一步可以针对这类动作选曲。"],
+      b50: ["karmapp-b50", "B50 的总评、分组和单曲明细", "旧曲 35 条成绩贡献 10,998 分，新曲 15 条贡献 4,595 分，合计 15,593 分。下方每张卡片都列出了单曲贡献。"]
     }
   },
   {
@@ -82,11 +112,17 @@ for (const { attribute, id, shots } of galleries) {
   const group = buttons("[" + attribute + "]");
   const image = byId(id + "-image");
   group.forEach(button => button.addEventListener("click", () => {
-    const [file, alt, caption] = shots[button.getAttribute(attribute)];
+    const key = button.getAttribute(attribute);
+    const [file, alt, caption] = shots[key];
     selectButton(group, button);
-    image.src = "assets/" + file + ".webp";
-    image.alt = alt;
-    image.closest("a").href = image.src;
+    if (id === "karmapp") {
+      document.querySelector(".chart-play").hidden = key !== "canvas";
+      image.closest("a").hidden = key === "canvas";
+    }
+    if (key !== "canvas") {
+      updateImage(image, file);
+      image.alt = alt;
+    }
     put(id + "-caption", caption);
   }));
 }
@@ -96,19 +132,94 @@ buttons(".capture").forEach(link => link.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
   event.preventDefault();
   const image = viewer.querySelector("img");
-  image.alt = link.querySelector("img").alt;
-  image.src = link.href;
+  const thumb = link.querySelector("img");
+  image.alt = thumb.alt;
+  if (thumb.dataset.shot) updateImage(image, thumb.dataset.shot);
+  else image.src = link.href;
   viewer.querySelector(".original").href = link.href;
   viewer.showModal();
 }));
 
-// One player for the homepage and both recorded case studies.
+// Reuse one local copy per recording, including on mobile and in the offline file.
 const reel = byId("reel");
 const videoTabs = buttons("[data-video]");
 const clips = buttons(".clip");
+let activeClip = "";
+let waitTimer;
+function statusMessage(text, retry = false) {
+  put("video-status", text);
+  byId("retry").hidden = !retry;
+}
+function addClip(id, data) {
+  const url = mediaUrl(data, "video/mp4");
+  recordings.set(id, url);
+  if (offline) {
+    buttons("[data-clip]").filter(a => a.dataset.clip === id).forEach(a => { a.href = url; });
+  }
+  const video = byId("clip-" + id).querySelector("video");
+  if (reel.open && activeClip === id && (!video.src || video.readyState < 2 || video.error)) {
+    startClip(id);
+  }
+}
+function startClip(id, original = false) {
+  clearTimeout(waitTimer);
+  const video = byId("clip-" + id).querySelector("video");
+  const fallback = video.dataset.original;
+  const url = original || !packed ? fallback : recordings.get(id);
+  if (!url) {
+    statusMessage("录屏正在加载，稍后自动播放…");
+    waitTimer = setTimeout(() => {
+      if (!offline) startClip(id, true);
+      else statusMessage("文件尚未加载完整，请重试。", true);
+    }, 6000);
+    return;
+  }
+  if (video.getAttribute("src") !== url || video.error) video.src = url;
+  video.currentTime = 0;
+  video.playbackRate = 1;
+  statusMessage("正在准备播放…");
+  waitTimer = setTimeout(() => {
+    if (!video.currentTime) statusMessage("加载较慢，可重试或查看项目截图。", true);
+  }, 6500);
+  video.play().catch(error => {
+    if (activeClip !== id || error.name === "AbortError" || video.error) return;
+    clearTimeout(waitTimer);
+    statusMessage("请点击播放器内的播放键。", true);
+  });
+}
+clips.forEach(clip => {
+  const video = clip.querySelector("video");
+  const id = clip.id.slice(5);
+  if (!packed) video.dataset.original = video.getAttribute("src");
+  video.addEventListener("playing", () => {
+    if (activeClip !== id || !reel.open) { video.pause(); return; }
+    clearTimeout(waitTimer);
+    statusMessage("");
+  });
+  video.addEventListener("error", () => {
+    if (activeClip !== id || !reel.open) return;
+    clearTimeout(waitTimer);
+    if (!offline && video.src.startsWith("blob:")) startClip(id, true);
+    else statusMessage("录屏未能播放，可重试或查看项目截图。", true);
+  });
+});
+byId("retry").addEventListener("click", () => playClip(activeClip));
+const canvasVideo = byId("clip-canvas").querySelector("video");
+byId("slow").addEventListener("click", () => {
+  canvasVideo.playbackRate = canvasVideo.playbackRate === 0.5 ? 1 : 0.5;
+  if (canvasVideo.paused && canvasVideo.src) {
+    canvasVideo.play().catch(() => statusMessage("请点击播放器内的播放键。", true));
+  }
+});
+canvasVideo.addEventListener("ratechange", () => {
+  const slow = canvasVideo.playbackRate === 0.5;
+  byId("slow").setAttribute("aria-pressed", String(slow));
+  put("slow", slow ? "恢复原速" : "半速播放");
+});
 
 function playClip(id) {
   if (!reel.open) reel.showModal();
+  activeClip = id;
   selectButton(videoTabs, videoTabs.find(tab => tab.dataset.video === id));
   for (const clip of clips) {
     const video = clip.querySelector("video");
@@ -116,9 +227,9 @@ function playClip(id) {
     if (clip.hidden) {
       video.pause();
     } else {
-      video.currentTime = 0;
-      // Native controls remain available if the browser requires another tap.
-      video.play().catch(() => {});
+      byId("source-video").hidden = offline;
+      byId("source-video").href = video.dataset.original;
+      startClip(id);
     }
   }
 }
@@ -130,6 +241,9 @@ buttons("[data-clip]").forEach(link => link.addEventListener("click", event => {
 }));
 videoTabs.forEach(tab => tab.addEventListener("click", () => playClip(tab.dataset.video)));
 reel.addEventListener("close", () => {
+  if (reel.open) return;
+  clearTimeout(waitTimer);
+  activeClip = "";
   reel.querySelectorAll("video").forEach(video => video.pause());
 });
 document.querySelectorAll("dialog").forEach(dialog => {

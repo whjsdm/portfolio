@@ -122,8 +122,22 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   background: linear-gradient(to right,#4b453b,#c1b7ac,#2a2623); border-radius: 2px;
 }
 .device img { width: 100%; border-radius: 14% / 6.7%; }
-.main-device { top: 14%; left: 11.5%; }
-.secondary { top: 1%; left: 52.5%; width: 35%; }
+.secondary { top: 1%; left: 53%; width: 36%; }
+.canvas-card, .chart-play {
+  display: block; background: #080808; color: white; padding: 3%; border-radius: 8% / 7%;
+  box-shadow: 1px 2px 3px #30241566, 5px 17px 30px -9px #271b1152;
+}
+.canvas-card {
+  position: absolute; width: 53%; top: 30%; left: 6%; transform: rotate(-18deg);
+  container-type: inline-size;
+  box-shadow: inset 0 0 0 2px #3b3733, 1px 3px #1b1714, 6px 21px 30px -10px #26180f66;
+}
+.canvas-card img, .chart-play img { border-radius: 3%; width: 100%; }
+.clip-label { display: flex; padding-top: 5%; gap: .65em; align-items: center; line-height: 1.4; }
+.canvas-card .clip-label { font-size: 5.2cqw; }
+.clip-label small { margin-left: auto; font: .9em var(--mono); color: #cbc7bf; }
+.clip-label .play-icon { color: #ff854b; }
+.chart-play:hover .play-icon, .hero-art:hover .play-icon { color: white; background: #ce531d; border-color: #ce531d; }
 .hero-art:hover .devices { transform: translateY(-5px) rotate(9deg); }
 
 /* Project covers */
@@ -225,6 +239,7 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
 .lead + p { color: var(--muted); line-height: 1.9; }
 .case .facts { border-block: 1px solid var(--rule); margin-top: 27px; padding-block: 26px; gap: 17px; }
 .case .facts div { grid-template-columns: 6em 1fr; gap: 12px; }
+.case .facts dt { white-space: nowrap; }
 .stack { font: 13px/1.8 var(--mono); margin: 22px 0; color: var(--muted); }
 .demo { background: #edede8; padding: clamp(18px, 2.3vw, 34px); border-radius: 20px; }
 .demo h2 { font-size: 22px; margin-bottom: 22px; }
@@ -242,6 +257,11 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
 .seg button:hover { color: var(--ink); background: #ffffff7d; }
 .seg button[aria-pressed=true] { background: var(--ink); color: white; }
 .demo .seg { margin-bottom: 24px; justify-content: center; }
+.feature-stage { display: grid; place-items: center; min-height: min(54vh, 530px); }
+.chart-play { width: min(100%, 435px, 49vh); padding: 4%; font-size: 15px; }
+#karmapp .demo { container-type: inline-size; }
+#karmapp .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+#karmapp .seg button { padding-inline: 0; font-size: clamp(12px, 4.2cqw, 14px); white-space: nowrap; }
 .demo-note, .source-note { margin-top: 20px; font-size: 14px; line-height: 1.75; }
 .source-note { margin-top: 12px; color: var(--muted); font-size: 13px; }
 .simulation .seg { justify-content: start; }
@@ -279,6 +299,15 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
 .close:hover { background: #ffffff3b; }
 .clip video { width: 100%; height: min(68dvh, 690px); object-fit: contain; display: block; background: #0b0b0b; }
 .clip p { color: #ddd; font-size: 14px; padding: 16px 24px; }
+.clip-guide, .media-status { display: flex; align-items: center; gap: 12px; padding: 14px 22px; }
+.clip-guide p { padding: 0; }
+#slow { margin-left: auto; flex-shrink: 0; border: 1px solid #666; padding: 5px 13px; border-radius: 18px; font-size: 13px; }
+#slow[aria-pressed=true] { background: white; color: #171717; }
+.media-status { color: #cecac5; font-size: 13px; padding-top: 0; }
+#retry { color: #ffaf7d; flex-shrink: 0; text-decoration: underline; }
+#source-video { margin-left: auto; flex-shrink: 0; }
+.media-status a:hover { color: white; }
+#reel video { height: clamp(160px, 90dvh - 190px, 650px); }
 #viewer { width: fit-content; max-width: 96vw; }
 .original { gap: 8px; font-size: 14px; }
 #viewer img { width: auto; max-height: 82dvh; margin: auto; }
@@ -374,6 +403,16 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
   .demo .seg { margin-bottom: 18px; }
   .dialog-head { padding: 10px 12px; }
   .clip p { padding: 14px; font-size: 13px; }
+  .clip-guide { padding: 12px 14px; }
+  .clip-guide p { padding: 0; }
+  .media-status { padding: 0 14px 12px; }
+  #reel .seg { gap: 2px; }
+  #reel .seg button { font-size: clamp(12px, 3.3vw, 14px); padding-inline: 2.2vw; }
+  #reel video { height: min(63dvh, 128vw); }
+  #clip-canvas video { height: min(63dvh, 94vw); }
+  .chart-play { font-size: 14px; }
+  .feature-stage { min-height: min(54vh, 112vw); }
+  .feature-stage .portrait img { max-height: min(54vh, 112vw); }
   .small { padding-inline: 12px; font-size: 13px; }
   .paper { font-size: 12px; padding: 18px 10px; }
   .paper h3 { font-size: 13px; }

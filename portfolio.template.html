@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="吴信源的个人作品集。分享 Karmapp、Karmabp、音游录像复盘与 ChroMAI 等六个项目的设计、开发过程和运行演示。">
+  <meta name="theme-color" content="#f8f8f5">
+  <title>吴信源 · 项目作品集</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top" id="top">
+  <nav class="nav shell" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="吴信源，返回首页">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      吴信源
+    </a>
+    <div class="nav-links">
+      <a href="#projects">项目作品</a>
+      <a href="#engineering">工程实践</a>
+      <a class="github" href="https://github.com/whjsdm" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow northeast" aria-hidden="true"></span></a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div id="overview">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span>深圳<span class="slash">/</span>2026 届<span class="slash">/</span>智能科学与技术</p>
+          <h1 id="hero-title">从音游玩家<br>到产品开发者<span class="period"></span></h1>
+          <p class="introduction">我是吴信源，专注产品设计、全栈开发与 AI 应用。<br class="desktop-break">我为音游玩家开发选曲、取币和录像复盘工具。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#projects">浏览项目 <span class="arrow down" aria-hidden="true"></span></a>
+            <a class="reel-link" href="assets/karmapp-canvas.mp4" data-clip="canvas"><span class="play-icon" aria-hidden="true"></span>观看演示</a>
+          </div>
+        </div>
+        <a class="hero-art" href="assets/karmapp-canvas.mp4" data-clip="canvas" aria-label="播放 Karmapp 谱面预览录屏，9 秒">
+          <span class="grooves" aria-hidden="true"></span>
+          <span class="devices">
+            <span class="device secondary"><img src="assets/karmapp-b50.webp" width="390" height="844" alt="Karmapp 的 B50 成绩明细"></span>
+            <span class="canvas-card">
+              <img src="assets/karmapp-canvas.webp" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹">
+              <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>Karmapp · 谱面预览<small>00:09</small></span>
+            </span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="projects shell" id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">精选项目</h2>
+        <div class="filters" role="group" aria-label="筛选项目">
+          <button type="button" aria-pressed="true" data-filter="all">全部</button>
+          <button type="button" aria-pressed="false" data-filter="product">产品开发</button>
+          <button type="button" aria-pressed="false" data-filter="ai">AI 应用</button>
+        </div>
+      </div>
+      <div class="work-grid">
+        <a class="work" data-type="product" href="#karmapp">
+          <div class="cover scores">
+            <div class="cover-head"><h3>Karmapp</h3><span>谱面预览与搜索 · 能力分析 · B50 查分</span></div>
+            <div class="cover-art phones" aria-hidden="true">
+              <span class="device"><img src="assets/karmapp-search.webp" alt="" width="690" height="1496"></span>
+              <span class="device"><img src="assets/karmapp-analysis.webp" alt="" width="690" height="1496"></span>
+            </div>
+            <span class="open"><span class="arrow northeast"></span></span>
+          </div>
+          <div class="work-meta"><strong>独立开发 · 已上线</strong><span>上机前看懂怎么打，打完后知道该练什么。</span></div>
+        </a>
+        <a class="work" data-type="product" href="#karmabp">
+          <div class="cover coins">
+            <div class="cover-head"><h3>Karmabp</h3><span>机厅充值与自助取币系统</span></div>
+            <div class="cover-art phones" aria-hidden="true">
+              <span class="device"><img src="assets/karmabp-recharge.webp" alt="" width="645" height="1275"></span>
+              <span class="device"><img src="assets/karmabp-confirm.webp" alt="" width="645" height="1275"></span>
+            </div>
+            <span class="open"><span class="arrow northeast"></span></span>
+          </div>
+          <div class="work-meta"><strong>产品设计与独立开发</strong><span>打通在线支付、设备出币和异常退款。</span></div>
+        </a>
+        <a class="work" data-type="ai" href="#review">
+          <div class="cover review">
+            <div class="cover-head"><h3>音游录像复盘</h3><span>手元分析与失误定位</span></div>
+            <div class="cover-art desktop-shot" aria-hidden="true"><img src="assets/handreview-actual-review.webp" alt="" loading="lazy" width="1728" height="1526"></div>
+            <span class="open"><span class="arrow northeast"></span></span>
+          </div>
+          <div class="work-meta"><strong>个人项目</strong><span>将掉分时刻对应到谱面，逐帧核对候选失误。</span></div>
+        </a>
+        <a class="work" data-type="ai" href="#chromai">
+          <div class="cover charts">
+            <div class="cover-head"><h3>ChroMAI</h3><span>音乐游戏谱面生成模型</span></div>
+            <div class="cover-art desktop-shot" aria-hidden="true"><img src="assets/chromai-generated-preview.webp" alt="" loading="lazy" width="1159" height="701"></div>
+            <span class="open"><span class="arrow northeast"></span></span>
+          </div>
+          <div class="work-meta"><strong>团队项目 · 序列建模</strong><span>研究生成谱面中连续击打的动作衔接。</span></div>
+        </a>
+        <a class="work" data-type="product" href="#wechat">
+          <div class="cover bot">
+            <div class="cover-head"><h3>微信社群机器人</h3><span>取币与到店查询 · 模拟会话</span></div>
+            <div class="cover-art conversation" aria-hidden="true">
+              <span>想取 50 枚币，怎么操作？</span><span>请选择取币的机厅。</span>
+              <span class="typing"><i></i><i></i><i></i></span>
+            </div>
+            <span class="open"><span class="arrow northeast"></span></span>
+          </div>
+          <div class="work-meta"><strong>社群运营与开发</strong><span>在微信群里提供取币服务和分时客流查询。</span></div>
+        </a>
+        <a class="work" data-type="ai" href="#receipt">
+          <div class="cover bills">
+            <div class="cover-head"><h3>票据识别</h3><span>自动分类与金额汇总 · 样张演示</span></div>
+            <div class="cover-art slips" aria-hidden="true">
+              <span>餐饮票据<strong>¥ 80.00</strong></span><span>零售票据<strong>¥ 54.50</strong></span>
+            </div>
+            <span class="open"><span class="arrow northeast"></span></span>
+          </div>
+          <div class="work-meta"><strong>模型训练与工具开发</strong><span>按票据类型提取对应的金额字段，自动汇总。</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="engineering" id="engineering" aria-labelledby="engineering-title">
+      <div class="shell engineering-inner">
+        <div>
+          <h2 id="engineering-title">AI 工程实践</h2>
+          <p>在 Karmapp 和 Karmabp 的开发中，我负责需求取舍、方案设计和验收，用 AI 助手协同编写与检查代码。</p>
+          <div class="stack">Claude Code / Codex / DeepSeek Harness / OpenCode</div>
+        </div>
+        <dl class="facts">
+          <div><dt>提供业务背景</dt><dd>把玩家的操作场景、项目约定和历史决策写入项目记忆，给每次开发提供上下文。</dd></div>
+          <div><dt>复用工作流程</dt><dd>把重复的操作整理成 Skill，通过 MCP 连接外部工具，让不同任务沿用同一套开发和检查流程。</dd></div>
+          <div><dt>交叉复核</dt><dd>让多个 Agent 分工执行、互相检查。我结合实际业务流程审阅结果，决定哪些改动可以上线。</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="shell" id="case-view">
+    <nav class="case-nav" aria-label="项目导航">
+      <a href="#projects"><span class="arrow left" aria-hidden="true"></span>全部项目</a>
+      <a href="#karmabp" id="next-case">下一个项目<span class="arrow" aria-hidden="true"></span></a>
+    </nav>
+    <article class="case" id="karmapp" aria-labelledby="karmapp-title">
+      <div class="case-copy">
+        <p class="eyebrow">独立开发 · 已上线<span class="slash">/</span>2026.06 — 至今</p>
+        <h1 id="karmapp-title" tabindex="-1">Karmapp</h1>
+        <p class="lead">还没到机厅，也能先把难点练明白。</p>
+        <p>谱面记录了一首歌里何时按键、往哪里滑动。我独立开发了 Karmapp，让玩家用手机选歌、预习动作，再根据成绩安排练习。</p>
+        <dl class="facts">
+          <div><dt>谱面预览</dt><dd>我用 Canvas 按节拍绘制音符，按时间索引加载当前片段。遇到双手交叉的难点，玩家可以随时拖回去，放慢速度反复看。</dd></div>
+          <div><dt>谱面搜索</dt><dd>只记得歌曲别名也能搜到。还可以按曲速、难度和类型筛选，找出适合当前水平的曲目。</dd></div>
+          <div><dt>能力分析</dt><dd>我把历史成绩按技巧拆开，用雷达图对比连续按键、大幅移动和双手协调等表现，帮助玩家决定下一次重点练什么。</dd></div>
+          <div><dt>B50 成绩查询</dt><dd>把计入个人总评的 50 条成绩按新旧曲目分组，列出每首歌的完成度和贡献分，让玩家看懂总分是怎么来的。</dd></div>
+        </dl>
+        <p class="stack">Python / FastAPI / PostgreSQL / React / TypeScript / Canvas 2D</p>
+        <a class="button primary" href="https://www.karmapp666.com" target="_blank" rel="noopener noreferrer">打开 Karmapp <span class="arrow northeast" aria-hidden="true"></span></a>
+      </div>
+      <section class="demo" aria-label="Karmapp 功能演示">
+        <div class="seg" role="group" aria-label="切换 Karmapp 功能">
+          <button type="button" data-gallery="canvas" aria-pressed="true">谱面预览</button>
+          <button type="button" data-gallery="search" aria-pressed="false">谱面搜索</button>
+          <button type="button" data-gallery="analysis" aria-pressed="false">能力分析</button>
+          <button type="button" data-gallery="b50" aria-pressed="false">B50 查分</button>
+        </div>
+        <div class="feature-stage">
+          <a class="chart-play" href="assets/karmapp-canvas.mp4" data-clip="canvas">
+            <img src="assets/karmapp-canvas.webp" alt="Canvas 谱面预览实录" width="640" height="640">
+            <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
+          </a>
+          <a class="capture portrait" href="assets/karmapp-search.webp" target="_blank" rel="noopener" hidden>
+            <img id="karmapp-image" src="assets/karmapp-search.webp" alt="谱面搜索结果" width="690" height="1496">
+            <span>放大查看 <span class="arrow northeast"></span></span>
+          </a>
+        </div>
+        <p class="demo-note" aria-live="polite" id="karmapp-caption">先看青色箭头指向哪里，再看两条黄色轨迹如何交叉。播放时可以切换到半速，跟着画面练习。</p>
+      </section>
+    </article>
+    <article class="case" id="karmabp" aria-labelledby="karmabp-title">
+      <div class="case-copy">
+        <p class="eyebrow">产品设计与独立开发<span class="slash">/</span>2026.10 — 至今</p>
+        <h1 id="karmabp-title" tabindex="-1">Karmabp</h1>
+        <p class="lead">扣了款却没出币，系统怎么处理？</p>
+        <p>玩家在手机上付款，机厅的设备负责出币。要实现无人值守，交易系统就得知道设备有没有真正出币，并在失败时把钱退回去。</p>
+        <dl class="facts">
+          <div><dt>场景调研</dt><dd>调研不同机厅的购币习惯，梳理充值、选机厅、确认币价和数量、排队取币的完整流程。</dd></div>
+          <div><dt>异常处理</dt><dd>系统核验支付结果后向设备发出指令，并等待设备回传出币状态。对于扣款成功后超时未出币的订单，系统自动发起退款。</dd></div>
+          <div><dt>上线交付</dt><dd>我负责前后端开发、支付和设备接口对接及上线，通过匿名埋点分析玩家的充值和购币路径。</dd></div>
+        </dl>
+        <p class="stack">Python / FastAPI / SQLAlchemy / PostgreSQL / React / WebSocket</p>
+        <a class="button primary" href="assets/karmabp-interface.mp4" data-clip="bp"><span class="play-icon"></span>观看取币录屏</a>
+      </div>
+      <section class="demo" aria-label="Karmabp 本地运行截图">
+        <div class="seg" role="group" aria-label="切换取币步骤">
+          <button type="button" data-bp-shot="recharge" aria-pressed="false">充值</button>
+          <button type="button" data-bp-shot="select" aria-pressed="false">机厅</button>
+          <button type="button" data-bp-shot="amount" aria-pressed="false">数量</button>
+          <button type="button" data-bp-shot="confirm" aria-pressed="true">确认</button>
+          <button type="button" data-bp-shot="queue" aria-pressed="false">排队</button>
+        </div>
+        <a class="capture portrait" href="assets/karmabp-confirm.webp" target="_blank" rel="noopener">
+          <img id="bp-image" src="assets/karmabp-confirm.webp" alt="Karmabp 订单确认界面" width="645" height="1275" loading="lazy">
+          <span>放大查看 <span class="arrow northeast"></span></span>
+        </a>
+        <p class="demo-note" id="bp-caption" aria-live="polite">确认机厅、币价、数量和金额等订单信息。</p>
+        <p class="source-note">原项目本地运行截图。机厅、余额和订单为测试数据，支付和出币由测试环境模拟。</p>
+      </section>
+    </article>
+    <article class="case" id="review" aria-labelledby="review-title">
+      <div class="case-copy">
+        <p class="eyebrow">个人项目 · 产品与开发<span class="slash">/</span>2026.08 — 2026.11</p>
+        <h1 id="review-title" tabindex="-1">音游录像复盘</h1>
+        <p class="lead">掉分的那一刻，应该回看哪几个音符？</p>
+        <p>一段手元录像里，手和音符往往同时在动。为了减少反复拖动进度条的时间，我把分数变化、原始录像和谱面放在同一条时间轴上。</p>
+        <dl class="facts">
+          <div><dt>发现掉分</dt><dd>用时序 CNN 读取分数，结合前后帧的画面变化，标出可能掉分的时间点。</dd></div>
+          <div><dt>缩小范围</dt><dd>从 Simai 谱面中找出这个时刻需要击打的音符，通过八点校准把判定区域映射到录像，只检查对应位置的局部光效。</dd></div>
+          <div><dt>逐帧复核</dt><dd>我建立了原片与播放副本的时间戳映射。玩家可以逐帧确认、排除或补标事件，保存进度并导出离线报告。我还做了评测工具，用于统计误报和漏报。</dd></div>
+        </dl>
+        <p class="stack">Python / PyTorch / ONNX Runtime / OpenCV / TypeScript / Canvas 2D</p>
+        <a class="button primary" href="assets/handreview-interface.mp4" data-clip="review"><span class="play-icon"></span>观看复盘录屏</a>
+      </div>
+      <section class="demo" aria-label="手元复盘工作台">
+        <div class="seg" role="group" aria-label="切换复盘界面">
+          <button type="button" data-review-shot="review" aria-pressed="true">同步回放与复核</button>
+          <button type="button" data-review-shot="calibration" aria-pressed="false">八点校准</button>
+        </div>
+        <a class="capture wide" href="assets/handreview-actual-review.webp" target="_blank" rel="noopener">
+          <img id="review-image" src="assets/handreview-actual-review.webp" alt="手元复盘工作台同步回放与人工标记" width="1728" height="1526" loading="lazy">
+          <span>放大查看 <span class="arrow northeast"></span></span>
+        </a>
+        <p class="demo-note" id="review-caption" aria-live="polite">原片与谱面同步到第 60 帧，核对候选音符的局部光效。</p>
+        <p class="source-note">工作台与 ONNX 模型在本地运行。自制校准测试片未触发自动检测，图中的事件由人工标记，用于展示复核流程。</p>
+      </section>
+    </article>
+    <article class="case" id="chromai" aria-labelledby="chromai-title">
+      <div class="case-copy">
+        <p class="eyebrow">团队项目 · 模型研究<span class="slash">/</span>2026.11 — 至今</p>
+        <h1 id="chromai-title" tabindex="-1">ChroMAI</h1>
+        <p class="lead">生成的谱面跟得上音乐，玩家的双手能跟上吗？</p>
+        <p>ChroMAI 根据音乐和目标难度生成音游谱面，供谱师预览、试玩和调整。我在团队里负责研究前后音符之间的关系。</p>
+        <dl class="facts">
+          <div><dt>体验问题</dt><dd>即使每个音符都踩在节拍上，前后两组按键的位置和间隔也会影响玩家能否顺畅地完成连续击打。</dd></div>
+          <div><dt>个人贡献</dt><dd>我负责 Transformer 谱面序列建模，研究如何通过自注意力利用前文的音符位置和时序，预测下一组按键配置。目标是改善模型生成谱面中按键动作衔接不顺的问题。</dd></div>
+        </dl>
+        <p class="stack">Transformer / 自注意力 / 序列生成 / Simai</p>
+        <a class="button primary" href="https://github.com/baiqieji233/ChroMAI" target="_blank" rel="noopener noreferrer">查看团队仓库 <span class="arrow northeast" aria-hidden="true"></span></a>
+      </div>
+      <section class="demo" aria-label="ChroMAI 谱面生成结果">
+        <h2>谱面生成结果</h2>
+        <a class="capture wide" href="assets/chromai-generated-preview.webp" target="_blank" rel="noopener">
+          <img src="assets/chromai-generated-preview.webp" alt="ChroMAI WebUI 中的历史生成结果与音符时间轴" width="1159" height="701" loading="lazy">
+          <span>放大查看 <span class="arrow northeast"></span></span>
+        </a>
+        <p class="demo-note">在原项目 WebUI 中打开 Composer v2 的历史生成结果，按时间、拍位和按键位置审阅音符排列。</p>
+      </section>
+    </article>
+    <article class="case" id="wechat" aria-labelledby="wechat-title">
+      <div class="case-copy">
+        <p class="eyebrow">社群运营与自动化开发<span class="slash">/</span>2023.03 — 2024.06</p>
+        <h1 id="wechat-title" tabindex="-1">微信社群机器人</h1>
+        <p class="lead">把机厅取币服务放进玩家常用的微信群。</p>
+        <p>玩家到店前关心币价和排队情况，到店后则希望尽快取币。我将这些需求整合进群内服务，减少玩家反复找人咨询的步骤。</p>
+        <dl class="facts">
+          <div><dt>取币服务</dt><dd>我与多地机厅协商购币折扣，通过机器人在群内提供取币服务、回答常见问题，并收集玩家的建议。</dd></div>
+          <div><dt>到店参考</dt><dd>把分散在群里的打卡记录按时段统计，生成柱状图，帮助玩家判断高峰时段、安排到店时间。</dd></div>
+        </dl>
+        <p class="stack">Python / WxAuto / MySQL / Matplotlib</p>
+      </div>
+      <section class="demo simulation" aria-label="社群机器人模拟会话">
+        <h2>群内服务演示</h2>
+        <div class="seg" role="group" aria-label="选择群内服务">
+          <button type="button" aria-pressed="true" data-chat="coin">群内取币</button>
+          <button type="button" aria-pressed="false" data-chat="crowd">到店人数</button>
+        </div>
+        <div class="chat" id="chat-demo" aria-live="polite"></div>
+        <button class="button primary small" type="button" id="chat-send">发送示例消息</button>
+        <p class="source-note">模拟会话，机厅、取币数量与打卡人数均为示例。</p>
+      </section>
+    </article>
+    <article class="case" id="receipt" aria-labelledby="receipt-title">
+      <div class="case-copy">
+        <p class="eyebrow">计算机视觉 · 桌面工具<span class="slash">/</span>2025.05</p>
+        <h1 id="receipt-title" tabindex="-1">票据识别</h1>
+        <p class="lead">一叠不同格式的票据，应该汇总哪个数字？</p>
+        <p>票据上的单价、小计、合计经常同时出现。我把识别任务分成两步，先判断票据类型，再按该类型的规则选择金额字段。</p>
+        <dl class="facts">
+          <div><dt>分类与识别</dt><dd>我训练 ResNet50 区分票据类别，微调 PaddleOCR 识别金额，结合各类票据的版式和字段含义设计提取规则。</dd></div>
+          <div><dt>桌面端交付</dt><dd>用 PyQt 开发桌面工具，展示分类结果、单张金额和累计金额，减少手动查找与逐张录入的工作。</dd></div>
+        </dl>
+        <p class="stack">ResNet50 / PaddleOCR / PyQt</p>
+      </div>
+      <section class="demo simulation" aria-label="票据处理流程演示">
+        <h2>票据汇总演示</h2>
+        <div class="receipt-layout">
+          <div class="paper" id="receipt-paper"></div>
+          <div class="receipt-data" aria-live="polite">
+            <span>分类结果</span><strong id="receipt-class">等待识别</strong>
+            <span>提取金额</span><strong id="receipt-amount">—</strong>
+            <span>累计金额</span><strong id="receipt-total">¥ 0.00</strong>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" id="receipt-run" class="button primary small">识别并汇总</button>
+          <button type="button" id="receipt-next" class="button small">切换样张</button>
+          <button type="button" id="receipt-reset" class="button small">清空</button>
+        </div>
+        <p class="demo-note" id="receipt-message" aria-live="polite"></p>
+        <p class="source-note">演示使用合成样张与预设识别结果。</p>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="shell footer">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>吴信源</a>
+  <a href="#top">返回顶部 <span class="arrow up" aria-hidden="true"></span></a>
+</footer>
+
+<dialog id="reel" aria-label="项目运行录屏">
+  <div class="dialog-head">
+    <div role="group" aria-label="选择录屏" class="seg">
+      <button type="button" data-video="canvas" aria-pressed="true">谱面预览</button>
+      <button type="button" data-video="bp" aria-pressed="false">自助取币</button>
+      <button type="button" data-video="review" aria-pressed="false">录像复盘</button>
+    </div>
+    <button type="button" class="close" aria-label="关闭录屏" autofocus>×</button>
+  </div>
+  <div class="clip" id="clip-canvas">
+    <video controls muted playsinline preload="none" poster="assets/karmapp-canvas.webp" aria-label="Karmapp Canvas 谱面预览实录" src="assets/karmapp-canvas.mp4"></video>
+    <div class="clip-guide"><p>Karmapp · 沿箭头方向滑动。第 5 秒，两条黄色轨迹交叉。</p>
+      <button type="button" id="slow" aria-pressed="false">半速播放</button>
+    </div>
+  </div>
+  <div class="clip" id="clip-bp" hidden>
+    <video controls playsinline preload="none" poster="assets/karmabp-confirm.webp" aria-label="Karmabp 充值、确认订单与取币等待操作录屏" src="assets/karmabp-interface.mp4"></video>
+    <p>Karmabp · 本地运行录屏，使用测试账户和模拟订单展示取币流程。</p>
+  </div>
+  <div class="clip" id="clip-review" hidden>
+    <video controls playsinline preload="none" poster="assets/handreview-actual-review.webp" aria-label="八点校准、跳转原片和人工复核操作录屏" src="assets/handreview-interface.mp4"></video>
+    <p>本地运行录屏 · 使用自制校准片，演示人工标记与逐帧复核。</p>
+  </div>
+  <div class="media-status"><span id="video-status" role="status"></span><button type="button" id="retry" hidden>重试</button><a id="source-video" target="_blank" rel="noopener">打开原片 ↗</a></div>
+</dialog>
+<dialog id="viewer" aria-label="查看项目原图">
+  <div class="dialog-head">
+    <a class="original" target="_blank" rel="noopener">打开原图 <span class="arrow northeast"></span></a>
+    <button type="button" class="close" aria-label="关闭原图" autofocus>×</button>
+  </div>
+  <img alt="">
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
