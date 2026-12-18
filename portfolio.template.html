@@ -269,7 +269,7 @@
         <p>玩家到店前关心币价和排队情况，到店后则希望尽快取币。我将这些需求整合进群内服务，减少玩家反复找人咨询的步骤。</p>
         <dl class="facts">
           <div><dt>取币服务</dt><dd>我与多地机厅协商购币折扣，通过机器人在群内提供取币服务、回答常见问题，并收集玩家的建议。</dd></div>
-          <div><dt>到店参考</dt><dd>把分散在群里的打卡记录按时段统计，生成柱状图，帮助玩家判断高峰时段、安排到店时间。</dd></div>
+          <div><dt>到店参考</dt><dd>按时段统计群内打卡人数，用 Matplotlib 生成柱状图，作为图片发到群里，方便玩家避开高峰。</dd></div>
         </dl>
         <p class="stack">Python / WxAuto / MySQL / Matplotlib</p>
       </div>
@@ -279,7 +279,11 @@
           <button type="button" aria-pressed="true" data-chat="coin">群内取币</button>
           <button type="button" aria-pressed="false" data-chat="crowd">到店人数</button>
         </div>
-        <div class="chat" id="chat-demo" aria-live="polite"></div>
+        <div class="chat" id="chat-demo" aria-live="polite">
+          <a class="capture chat-picture" href="assets/wechat-checkins.webp" target="_blank" rel="noopener" hidden>
+            <img src="assets/wechat-checkins.webp" width="900" height="620" alt="打卡人数示例，14 点 6 人，16 点 12 人，18 点 18 人。14 点人数最少。点击放大">
+          </a>
+        </div>
         <button class="button primary small" type="button" id="chat-send">发送示例消息</button>
         <p class="source-note">模拟会话，机厅、取币数量与打卡人数均为示例。</p>
       </section>

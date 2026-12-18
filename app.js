@@ -73,6 +73,50 @@ function addShot(key, data) {
     .forEach(video => { video.poster = source; });
 }
 
+// Share the motion between the feature gallery, screenshots and receipt samples.
+// Mid-transition clicks replace the pending update, never queue older selections.
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const switches = new WeakMap();
+function switchPanel(panel, direction, update, caption) {
+  const last = switches.get(panel);
+  if (reduceMotion.matches || !panel.animate || !panel.offsetWidth) {
+    last?.motion.cancel();
+    switches.delete(panel);
+    update();
+    return;
+  }
+  if (last?.leaving) {
+    last.update = update;
+    last.direction = direction;
+    return;
+  }
+  const style = getComputedStyle(panel);
+  const start = { opacity: style.opacity, transform: style.transform };
+  last?.motion.cancel();
+  const state = { direction, update, leaving: true };
+  switches.set(panel, state);
+  state.motion = panel.animate([
+    start, { opacity: 0, transform: "translateX(" + (-10 * direction) + "px)" }
+  ], { duration: 100, easing: "ease-in", fill: "forwards" });
+  state.motion.onfinish = () => {
+    if (switches.get(panel) !== state) return;
+    state.leaving = false;
+    state.update();
+    state.motion.cancel();
+    state.motion = panel.animate([
+      { opacity: 0, transform: "translateX(" + (15 * state.direction) + "px)" },
+      { opacity: 1, transform: "translateX(0)" }
+    ], { duration: 235, easing: "cubic-bezier(.18,.72,.25,1)" });
+    if (caption) caption.animate([
+      { opacity: 0, transform: "translateY(4px)" },
+      { opacity: 1, transform: "translateY(0)" }
+    ], { duration: 210, easing: "ease-out" });
+    state.motion.onfinish = () => {
+      if (switches.get(panel) === state) switches.delete(panel);
+    };
+  };
+}
+
 // Product screenshots and full-size preview
 const galleries = [
   {
@@ -109,25 +153,31 @@ const galleries = [
 for (const { attribute, id, shots } of galleries) {
   const group = buttons("[" + attribute + "]");
   const image = byId(id + "-image");
-  group.forEach(button => button.addEventListener("click", () => {
+  const panel = image.closest(".feature-stage") || image.closest(".capture");
+  const note = byId(id + "-caption");
+  group.forEach((button, index) => button.addEventListener("click", () => {
+    const previous = group.findIndex(item => item.getAttribute("aria-pressed") === "true");
+    if (index === previous) return;
     const key = button.getAttribute(attribute);
     const [file, alt, caption] = shots[key];
     selectButton(group, button);
-    if (id === "karmapp") {
-      if (key !== "canvas") stopInline();
-      document.querySelector(".chart-play").hidden = key !== "canvas";
-      image.closest("a").hidden = key === "canvas";
-    }
-    if (key !== "canvas") {
-      updateImage(image, file);
-      image.alt = alt;
-    }
-    put(id + "-caption", caption);
+    if (id === "karmapp" && key !== "canvas") inlineVideo.pause();
+    switchPanel(panel, Math.sign(index - previous), () => {
+      if (id === "karmapp") {
+        if (key !== "canvas") stopInline();
+        panel.querySelector(".chart-play").hidden = key !== "canvas";
+        image.closest("a").hidden = key === "canvas";
+      }
+      if (key !== "canvas") {
+        updateImage(image, file);
+        image.alt = alt;
+      }
+      note.textContent = caption;
+    }, note);
   }));
 }
 
 const viewer = byId("viewer");
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let opener;
 let zoom;
 
@@ -190,6 +240,15 @@ function collapse(dialog) {
 buttons(".capture").forEach(link => link.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
   event.preventDefault();
+  // If the user taps during the fade, zoom the most recent selection.
+  const panel = link.closest(".feature-stage") || link;
+  const change = switches.get(panel);
+  if (change) {
+    switches.delete(panel);
+    change.motion.cancel();
+    if (change.leaving) change.update();
+    if (link.hidden) return;
+  }
   const image = viewer.querySelector("img");
   const thumb = link.querySelector("img");
   image.alt = thumb.alt;
@@ -441,6 +500,7 @@ window.addEventListener("hashchange", showRoute);
 let chatMode = "coin";
 let sent = false;
 const chatButtons = buttons("[data-chat]");
+const chatPicture = document.querySelector(".chat-picture");
 function bubble(message, kind) {
   const element = document.createElement("div");
   element.className = "bubble" + (kind === "user" ? " user" : "");
@@ -449,35 +509,16 @@ function bubble(message, kind) {
 }
 function renderChat() {
   const chat = byId("chat-demo");
-  chat.replaceChildren(bubble("想取币或查询到店人数？在群里发消息就可以。", "bot"));
+  chat.replaceChildren(bubble("群里可以取币，也能查到店人数。", "bot"));
   if (sent) {
     if (chatMode === "coin") {
       chat.append(bubble("想取 50 枚币，怎么操作？", "user"), bubble("请选择取币的机厅。确认机厅和数量后，按群内提示到店取币。", "bot"));
     } else {
       chat.append(bubble("哪个时段人少一点？", "user"));
-      const answer = bubble("下午两点打卡人数最少。", "bot");
-      const bars = document.createElement("div");
-      bars.className = "mini-bars";
-      ["14:00","16:00","18:00"].forEach((hour,index) => {
-        const n = [6,12,18][index];
-        const bar = document.createElement("div");
-        bar.className = "mini-bar";
-        const time = document.createElement("span");
-        time.textContent = hour;
-        const track = document.createElement("div");
-        track.className = "mini-track";
-        const fill = document.createElement("span");
-        fill.style.width = (n/18*100) + "%";
-        track.append(fill);
-        const label = document.createElement("span");
-        label.textContent = String(n);
-        bar.append(time,track,label);
-        bars.append(bar);
-      });
-      answer.append(bars);
-      chat.append(answer);
     }
   }
+  chatPicture.hidden = !sent || chatMode !== "crowd";
+  chat.append(chatPicture);
   put("chat-send", sent ? "重新演示" : "发送示例消息");
 }
 chatButtons.forEach(button => button.addEventListener("click", () => {
@@ -524,7 +565,11 @@ function renderReceipt() {
   byId("receipt-run").disabled = isProcessed;
   put("receipt-message", isProcessed ? "这张票据已计入汇总，可以切换到下一张。" : "切换样张并点击“识别并汇总”，查看分类结果和累计金额。");
 }
-byId("receipt-next").addEventListener("click", () => { receiptIndex=(receiptIndex+1)%receipts.length; renderReceipt(); });
+byId("receipt-next").addEventListener("click", () => {
+  receiptIndex = (receiptIndex + 1) % receipts.length;
+  byId("receipt-run").disabled = true;
+  switchPanel(byId("receipt-paper"), 1, renderReceipt);
+});
 byId("receipt-run").addEventListener("click", () => { processed.add(receiptIndex); renderReceipt(); });
 byId("receipt-reset").addEventListener("click", () => { processed.clear(); receiptIndex=0; renderReceipt(); });
 renderReceipt();
