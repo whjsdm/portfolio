@@ -496,39 +496,191 @@ showRoute();
 document.documentElement.classList.add("ready");
 window.addEventListener("hashchange", showRoute);
 
-// WeChat service: sample request and response, with illustrative crowd counts.
-let chatMode = "coin";
-let sent = false;
+// Local WeChat walkthrough. All prices are example amounts in cents.
+const venues = [
+  { name: "南山店", price: 25 },
+  { name: "福田店", price: 30 }
+];
+const chat = byId("chat-demo");
+const photo = byId("chat-photo");
+const choices = byId("chat-choices");
+const amountForm = byId("chat-amount");
+const countInput = byId("coin-count");
 const chatButtons = buttons("[data-chat]");
-const chatPicture = document.querySelector(".chat-picture");
-function bubble(message, kind) {
-  const element = document.createElement("div");
-  element.className = "bubble" + (kind === "user" ? " user" : "");
-  element.textContent = message;
-  return element;
+const priceText = cents => (cents / 100).toFixed(2);
+let chatMode = "coin";
+let chatTimer;
+let automatic = false;
+let venue;
+let count;
+
+function appendMessage(text, user = false) {
+  const row = text === photo ? photo : document.createElement("div");
+  if (row === photo) {
+    photo.hidden = false;
+  } else {
+    row.className = user ? "message user" : "message";
+    const bubble = document.createElement("div");
+    bubble.className = user ? "bubble user" : "bubble";
+    bubble.textContent = text;
+    row.append(bubble);
+  }
+  chat.append(row);
+  if (!reduceMotion.matches && row.animate && chat.offsetWidth) {
+    row.animate([{ opacity: 0, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
+                { duration: 205, easing: "ease-out" });
+  }
+  chat.scrollTo({ top: chat.scrollHeight, behavior: reduceMotion.matches ? "instant" : "smooth" });
 }
-function renderChat() {
-  const chat = byId("chat-demo");
-  chat.replaceChildren(bubble("群里可以取币，也能查到店人数。", "bot"));
-  if (sent) {
-    if (chatMode === "coin") {
-      chat.append(bubble("想取 50 枚币，怎么操作？", "user"), bubble("请选择取币的机厅。确认机厅和数量后，按群内提示到店取币。", "bot"));
-    } else {
-      chat.append(bubble("哪个时段人少一点？", "user"));
+
+function clearComposer(hint = "") {
+  choices.replaceChildren();
+  amountForm.hidden = true;
+  countInput.removeAttribute("aria-invalid");
+  put("chat-hint", hint);
+}
+
+function option(label, action, id = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button small" + (choices.childElementCount ? "" : " primary");
+  if (id) button.id = id;
+  button.textContent = label;
+  button.addEventListener("click", action);
+  choices.append(button);
+}
+
+// Only one reply or automatic user action is pending at a time.
+function waitForChat(action, delay, hint) {
+  clearTimeout(chatTimer);
+  clearComposer(hint);
+  chatTimer = setTimeout(() => {
+    clearComposer();
+    action();
+  }, delay);
+}
+
+function exchange(request, reply, next) {
+  // On small screens make room for the full conversation before the first reply.
+  // Subsequent messages scroll the log only, so the page stays under user control.
+  if (byId("chat-reset").hidden) {
+    const room = parseFloat(getComputedStyle(chat).maxHeight);
+    const overflow = chat.getBoundingClientRect().top + room + 90 - window.innerHeight;
+    const available = chat.closest(".demo").getBoundingClientRect().top - 12;
+    if (overflow > 0 && available > 0) {
+      window.scrollBy({ top: Math.min(overflow + 36, available), behavior: reduceMotion.matches ? "instant" : "smooth" });
     }
   }
-  chatPicture.hidden = !sent || chatMode !== "crowd";
-  chat.append(chatPicture);
-  put("chat-send", sent ? "重新演示" : "发送示例消息");
+  byId("chat-reset").hidden = false;
+  appendMessage(request, true);
+  waitForChat(() => {
+    appendMessage(reply);
+    next();
+  }, 600, "机厅助手正在回复…");
 }
+
+function resetChat() {
+  clearTimeout(chatTimer);
+  automatic = false;
+  venue = null;
+  count = 0;
+  countInput.value = "";
+  byId("chat-reset").hidden = true;
+  clearComposer();
+  photo.hidden = true;
+  chat.replaceChildren(photo);
+  if (chatMode === "coin") {
+    appendMessage("在群里发送「取币」就能开始。");
+    option("发送「取币」", () => startCoin(false), "chat-send");
+    option("自动演示", () => startCoin(true), "chat-auto");
+  } else {
+    appendMessage("想避开高峰？可以查打卡人数。");
+    option("查询到店人数", () => exchange("哪个时段人少一点？", photo, () => {
+      byId("chat-reset").hidden = true;
+      option("重新演示", resetChat, "chat-send");
+    }), "chat-send");
+  }
+}
+
+function startCoin(auto) {
+  automatic = auto;
+  askVenue("取币");
+}
+
+function askVenue(message) {
+  const list = venues.map(item => item.name + "　" + priceText(item.price) + " 元 / 枚").join("\n");
+  exchange(message, "请选择取币机厅，回复店名即可。\n" + list, () => {
+    if (automatic) return waitForChat(() => chooseVenue(venues[0]), 1400, "自动演示中 · 选择机厅");
+    venues.forEach(item => option(item.name, () => chooseVenue(item)));
+  });
+}
+
+function chooseVenue(item) {
+  venue = item;
+  askCount(venue.name);
+}
+
+function askCount(message) {
+  exchange(message, "已选" + venue.name + "，每枚 " + priceText(venue.price) + " 元。\n要取多少枚？请回复数字。", () => {
+    if (automatic) return waitForChat(() => reviewCount(50), 1250, "自动演示中 · 输入数量");
+    countInput.value = count || "";
+    amountForm.hidden = false;
+    countInput.focus({ preventScroll: true });
+    countInput.select();
+  });
+}
+
+function reviewCount(value) {
+  count = value;
+  const summary = "请核对取币信息\n机厅　" + venue.name +
+    "\n数量　" + count + " 枚 × " + priceText(venue.price) + " 元" +
+    "\n合计　" + priceText(count * venue.price) + " 元\n无误请回复「确认取币」。";
+  exchange(String(count), summary, () => {
+    if (automatic) return waitForChat(confirmCoins, 1900, "自动演示中 · 核对信息");
+    option("确认取币", confirmCoins, "chat-confirm");
+    option("改数量", () => askCount("修改数量"));
+    option("换机厅", () => askVenue("更换机厅"));
+  });
+}
+
+function confirmCoins() {
+  exchange("确认取币", "已确认，正在出币，请稍候。", () => {
+    waitForChat(() => {
+      appendMessage("取币完成！请在" + venue.name + "取币口收好 " + count + " 枚游戏币。");
+      byId("chat-reset").hidden = true;
+      option("再取一次", () => { resetChat(); startCoin(false); }, "chat-send");
+      option("自动演示", () => { resetChat(); startCoin(true); }, "chat-auto");
+    }, 1100, "模拟出币中…");
+  });
+}
+
+amountForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (amountForm.hidden) return;
+  const value = countInput.value.trim();
+  if (!/^\d+$/.test(value) || Number(value) < 1 || !Number.isSafeInteger(Number(value) * venue.price)) {
+    countInput.setAttribute("aria-invalid", "true");
+    put("chat-hint", "请输入有效的正整数，例如 50。");
+    countInput.focus({ preventScroll: true });
+    return;
+  }
+  reviewCount(Number(value));
+});
+countInput.addEventListener("input", () => {
+  countInput.removeAttribute("aria-invalid");
+  put("chat-hint", "");
+});
 chatButtons.forEach(button => button.addEventListener("click", () => {
+  if (button.dataset.chat === chatMode) return;
   selectButton(chatButtons, button);
   chatMode = button.dataset.chat;
-  sent = false;
-  renderChat();
+  resetChat();
 }));
-byId("chat-send").addEventListener("click", () => { sent = !sent; renderChat(); });
-renderChat();
+byId("chat-reset").addEventListener("click", resetChat);
+window.addEventListener("hashchange", () => {
+  if (location.hash !== "#wechat") resetChat();
+});
+resetChat();
 
 // Receipt workflow: generated receipt samples and a local aggregation demo.
 const receipts = [

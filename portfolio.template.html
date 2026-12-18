@@ -268,24 +268,36 @@
         <p class="lead">把机厅取币服务放进玩家常用的微信群。</p>
         <p>玩家到店前关心币价和排队情况，到店后则希望尽快取币。我将这些需求整合进群内服务，减少玩家反复找人咨询的步骤。</p>
         <dl class="facts">
-          <div><dt>取币服务</dt><dd>我与多地机厅协商购币折扣，通过机器人在群内提供取币服务、回答常见问题，并收集玩家的建议。</dd></div>
+          <div><dt>取币服务</dt><dd>我与多地机厅协商购币折扣，把选机厅、填写数量和确认取币串成一段群聊。玩家确认前可以核对机厅、币价和总额。</dd></div>
           <div><dt>到店参考</dt><dd>按时段统计群内打卡人数，用 Matplotlib 生成柱状图，作为图片发到群里，方便玩家避开高峰。</dd></div>
         </dl>
         <p class="stack">Python / WxAuto / MySQL / Matplotlib</p>
       </div>
       <section class="demo simulation" aria-label="社群机器人模拟会话">
-        <h2>群内服务演示</h2>
+        <div class="chat-heading">
+          <h2>群内服务演示</h2>
+          <button type="button" id="chat-reset" hidden>重新开始</button>
+        </div>
         <div class="seg" role="group" aria-label="选择群内服务">
           <button type="button" aria-pressed="true" data-chat="coin">群内取币</button>
           <button type="button" aria-pressed="false" data-chat="crowd">到店人数</button>
         </div>
-        <div class="chat" id="chat-demo" aria-live="polite">
-          <a class="capture chat-picture" href="assets/wechat-checkins.webp" target="_blank" rel="noopener" hidden>
-            <img src="assets/wechat-checkins.webp" width="900" height="620" alt="打卡人数示例，14 点 6 人，16 点 12 人，18 点 18 人。14 点人数最少。点击放大">
-          </a>
+        <div class="chat" id="chat-demo" role="log" aria-label="模拟微信群消息" aria-live="polite" tabindex="0">
+          <div class="message" id="chat-photo" hidden>
+            <a class="capture chat-picture" href="assets/wechat-checkins.webp" target="_blank" rel="noopener">
+              <img src="assets/wechat-checkins.webp" width="1300" height="850" alt="10:00 至 22:00 每小时打卡人数示例，依次为 8、11、13、9、6、8、12、15、18、23、21、16、10 人。14 点最少，19 点最多。点击放大">
+            </a>
+          </div>
         </div>
-        <button class="button primary small" type="button" id="chat-send">发送示例消息</button>
-        <p class="source-note">模拟会话，机厅、取币数量与打卡人数均为示例。</p>
+        <div class="chat-actions">
+          <div id="chat-choices"></div>
+          <form id="chat-amount" hidden>
+            <input id="coin-count" type="text" inputmode="numeric" autocomplete="off" aria-label="取币数量（枚）" placeholder="输入取币数量" aria-describedby="chat-hint">
+            <button class="button primary small" type="submit">发送</button>
+          </form>
+          <span id="chat-hint" role="status"></span>
+        </div>
+        <p class="source-note">模拟群聊，机厅、币价和人数均为示例。演示不会扣款或出币。</p>
       </section>
     </article>
     <article class="case" id="receipt" aria-labelledby="receipt-title">
