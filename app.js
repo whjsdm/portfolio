@@ -24,7 +24,9 @@ function showRoute() {
   const route = location.hash.slice(1);
   const current = cases.find(article => article.id === route);
   const isDetail = Boolean(current);
-  document.querySelector("dialog[open]")?.close();
+  const popup = document.querySelector("dialog[open]");
+  if (popup) finishClose(popup);
+  stopInline();
   byId("overview").hidden = isDetail;
   byId("case-view").hidden = !isDetail;
   cases.forEach(article => { article.hidden = article !== current; });
@@ -41,10 +43,6 @@ function showRoute() {
   const section = ["projects", "engineering"].includes(route) ? byId(route) : byId("top");
   section.scrollIntoView({ behavior: "instant" });
 }
-
-showRoute();
-document.documentElement.classList.add("ready");
-window.addEventListener("hashchange", showRoute);
 
 // The build streams the media after the layout. A tab can be opened before its
 // bytes arrive, so refresh only elements still pointing at that asset.
@@ -116,6 +114,7 @@ for (const { attribute, id, shots } of galleries) {
     const [file, alt, caption] = shots[key];
     selectButton(group, button);
     if (id === "karmapp") {
+      if (key !== "canvas") stopInline();
       document.querySelector(".chart-play").hidden = key !== "canvas";
       image.closest("a").hidden = key === "canvas";
     }
@@ -128,16 +127,83 @@ for (const { attribute, id, shots } of galleries) {
 }
 
 const viewer = byId("viewer");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let opener;
+let zoom;
+
+// Anchor the enlarged image to the bounds of its thumbnail. The header appears
+// as the surrounding frame opens, without stretching the image itself.
+function compactFrame(dialog) {
+  const box = dialog.getBoundingClientRect();
+  const source = opener.getBoundingClientRect();
+  const still = dialog === viewer;
+  const target = still ? viewer.querySelector("img").getBoundingClientRect() : box;
+  const scale = still && source.width && target.width ? source.width / target.width : Math.min(.52, Math.max(.2, source.width / box.width));
+  const left = source.left + source.width / 2 - box.left - (target.left - box.left + target.width / 2) * scale;
+  const top = source.top + source.height / 2 - box.top - (target.top - box.top + target.height / 2) * scale;
+  const inset = still ? Math.max(0, target.top - box.top) : 0;
+  return {
+    transform: "translate(" + left + "px, " + top + "px) scale(" + scale + ")",
+    clipPath: "inset(" + inset + "px 0 0 round " + (still ? 14 / scale : 32) + "px)",
+    opacity: still ? 1 : 0
+  };
+}
+const fullFrame = { transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0 0 round 18px)", opacity: 1 };
+function expand(dialog, source) {
+  stopInline();
+  opener = source;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  // Settle the backdrop's initial style before starting its fade.
+  getComputedStyle(dialog, "::backdrop").opacity;
+  if (dialog === viewer) getComputedStyle(viewer.querySelector(".dialog-head")).opacity;
+  dialog.classList.add("expanded");
+  if (reduceMotion.matches || !dialog.animate) return;
+  const start = compactFrame(dialog);
+  opener.closest(".capture")?.classList.add("previewing");
+  zoom = dialog.animate([start, fullFrame], { duration: 345, easing: "cubic-bezier(.2,.78,.22,1)" });
+}
+function finishClose(dialog) {
+  if (dialog === reel && activeClip) stopReel();
+  zoom?.cancel();
+  zoom = null;
+  opener?.closest(".capture")?.classList.remove("previewing");
+  dialog.classList.remove("expanded", "closing");
+  dialog.close();
+  opener = null;
+}
+function collapse(dialog) {
+  if (!dialog.open || dialog.classList.contains("closing")) return;
+  if (dialog === reel) stopReel();
+  if (!zoom || reduceMotion.matches || !opener?.offsetWidth) return finishClose(dialog);
+  dialog.classList.remove("expanded");
+  dialog.classList.add("closing");
+  // A quick Escape can interrupt the opening animation halfway through.
+  const style = getComputedStyle(dialog);
+  const start = { transform: style.transform, clipPath: style.clipPath, opacity: style.opacity };
+  zoom.cancel();
+  zoom = dialog.animate([start, compactFrame(dialog)], {
+    duration: 235, easing: "cubic-bezier(.37,0,.26,1)", fill: "forwards"
+  });
+  zoom.onfinish = () => finishClose(dialog);
+}
 buttons(".capture").forEach(link => link.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
   event.preventDefault();
   const image = viewer.querySelector("img");
   const thumb = link.querySelector("img");
   image.alt = thumb.alt;
+  // Reserve the final rectangle even during the first decode of a new image.
+  const width = thumb.naturalWidth || thumb.width;
+  const height = thumb.naturalHeight || thumb.height;
+  if (width && height) {
+    image.style.aspectRatio = width + " / " + height;
+    image.style.width = "min(" + width + "px, 96vw, " + 82 * width / height + "dvh)";
+  }
   if (thumb.dataset.shot) updateImage(image, thumb.dataset.shot);
   else image.src = link.href;
   viewer.querySelector(".original").href = link.href;
-  viewer.showModal();
+  expand(viewer, thumb);
 }));
 
 // Reuse one local copy per recording, including on mobile and in the offline file.
@@ -155,7 +221,9 @@ function addClip(id, data) {
   recordings.set(id, url);
   if (offline) {
     buttons("[data-clip]").filter(a => a.dataset.clip === id).forEach(a => { a.href = url; });
+    if (id === "canvas") buttons("[data-inline]").forEach(a => { a.href = url; });
   }
+  if (id === "canvas" && inlineLink && waitingInline) startInline();
   const video = byId("clip-" + id).querySelector("video");
   if (reel.open && activeClip === id && (!video.src || video.readyState < 2 || video.error)) {
     startClip(id);
@@ -217,8 +285,7 @@ canvasVideo.addEventListener("ratechange", () => {
   put("slow", slow ? "恢复原速" : "半速播放");
 });
 
-function playClip(id) {
-  if (!reel.open) reel.showModal();
+function playClip(id, source) {
   activeClip = id;
   selectButton(videoTabs, videoTabs.find(tab => tab.dataset.video === id));
   for (const clip of clips) {
@@ -229,32 +296,146 @@ function playClip(id) {
     } else {
       byId("source-video").hidden = offline;
       byId("source-video").href = video.dataset.original;
-      startClip(id);
     }
   }
+  if (!reel.open) expand(reel, source);
+  startClip(id);
 }
 
 buttons("[data-clip]").forEach(link => link.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || !reel.showModal) return;
   event.preventDefault();
-  playClip(link.dataset.clip);
+  playClip(link.dataset.clip, link);
 }));
 videoTabs.forEach(tab => tab.addEventListener("click", () => playClip(tab.dataset.video)));
-reel.addEventListener("close", () => {
-  if (reel.open) return;
+function stopReel() {
   clearTimeout(waitTimer);
   activeClip = "";
   reel.querySelectorAll("video").forEach(video => video.pause());
-});
+}
 document.querySelectorAll("dialog").forEach(dialog => {
-  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  dialog.querySelector(".close").addEventListener("click", () => collapse(dialog));
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    collapse(dialog);
+  });
   dialog.addEventListener("click", event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        event.clientY < rect.top || event.clientY > rect.bottom) collapse(dialog);
   });
 });
+
+// The two chart cards share a single player and the same recording as the reel.
+const inlinePlayer = byId("inline-player");
+const inlineVideo = inlinePlayer.querySelector("video");
+const inlineSeek = byId("inline-seek");
+const inlineToggle = byId("inline-toggle");
+const inlineSpeed = byId("inline-speed");
+const originalChart = inlineVideo.dataset.original || inlineVideo.getAttribute("src");
+let inlineLink;
+let waitingInline = false;
+let inlineTimer;
+
+function stopInline() {
+  if (!inlineLink) return;
+  clearTimeout(inlineTimer);
+  waitingInline = false;
+  inlineVideo.pause();
+  inlinePlayer.hidden = true;
+  inlineLink.hidden = false;
+  inlineLink = null;
+}
+function updateInlineTime() {
+  const seconds = inlineVideo.currentTime || 0;
+  inlineSeek.value = seconds;
+  inlineSeek.setAttribute("aria-valuetext", seconds.toFixed(1) + " 秒");
+  put("inline-time", "00:" + String(Math.floor(seconds)).padStart(2, "0"));
+}
+function updateInlineButton() {
+  const playing = !inlineVideo.paused;
+  inlinePlayer.classList.toggle("playing", playing);
+  const label = playing ? "暂停" : inlineVideo.ended ? "重新播放" : "播放";
+  inlineToggle.setAttribute("aria-label", label);
+  inlineToggle.title = label;
+}
+function resumeInline() {
+  inlineVideo.play().catch(error => {
+    if (!inlineLink || error.name === "AbortError" || inlineVideo.error) return;
+    put("inline-status", "点击画面继续播放");
+  });
+}
+function startInline(original = false) {
+  clearTimeout(inlineTimer);
+  const url = original || !packed ? originalChart : recordings.get("canvas");
+  waitingInline = !url;
+  put("inline-status", "正在加载谱面…");
+  if (!url) {
+    inlineTimer = setTimeout(() => {
+      if (!offline) startInline(true);
+      else put("inline-status", "点击画面重试");
+    }, 6000);
+    return;
+  }
+  inlineTimer = setTimeout(() => {
+    if (inlineVideo.readyState < 2) put("inline-status", "加载较慢，点击重试");
+  }, 6500);
+  if (inlineVideo.getAttribute("src") !== url || inlineVideo.error) inlineVideo.src = url;
+  inlineVideo.currentTime = 0;
+  inlineVideo.playbackRate = 1;
+  inlineSpeed.setAttribute("aria-pressed", "false");
+  put("inline-speed", "半速");
+  updateInlineTime();
+  resumeInline();
+}
+function toggleInline() {
+  if (waitingInline || inlineVideo.error || !inlineVideo.src || inlineVideo.readyState < 2) startInline();
+  else if (inlineVideo.paused) resumeInline();
+  else inlineVideo.pause();
+}
+buttons("[data-inline]").forEach(link => link.addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  stopInline();
+  inlineLink = link;
+  link.parentElement.append(inlinePlayer);
+  link.hidden = true;
+  inlinePlayer.hidden = false;
+  inlineToggle.focus({ preventScroll: true });
+  startInline();
+}));
+inlineVideo.addEventListener("playing", () => {
+  if (!inlineLink) { inlineVideo.pause(); return; }
+  clearTimeout(inlineTimer);
+  put("inline-status", "");
+});
+inlineVideo.addEventListener("error", () => {
+  if (!inlineLink) return;
+  clearTimeout(inlineTimer);
+  if (!offline && inlineVideo.src.startsWith("blob:")) startInline(true);
+  else put("inline-status", "点击画面重试");
+});
+inlineVideo.addEventListener("loadedmetadata", () => { inlineSeek.max = inlineVideo.duration; });
+inlineVideo.addEventListener("timeupdate", updateInlineTime);
+["play", "pause", "ended"].forEach(name => inlineVideo.addEventListener(name, updateInlineButton));
+inlineVideo.addEventListener("click", toggleInline);
+inlineToggle.addEventListener("click", toggleInline);
+inlineSeek.addEventListener("input", () => {
+  if (inlineVideo.readyState) inlineVideo.currentTime = inlineSeek.valueAsNumber;
+  updateInlineTime();
+});
+inlineSpeed.addEventListener("click", () => {
+  const slow = inlineVideo.playbackRate !== .5;
+  inlineVideo.playbackRate = slow ? .5 : 1;
+  inlineSpeed.setAttribute("aria-pressed", String(slow));
+  put("inline-speed", slow ? "原速" : "半速");
+  if (inlineVideo.paused && inlineVideo.src) resumeInline();
+});
+
+showRoute();
+document.documentElement.classList.add("ready");
+window.addEventListener("hashchange", showRoute);
 
 // WeChat service: sample request and response, with illustrative crowd counts.
 let chatMode = "coin";

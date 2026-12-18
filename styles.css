@@ -12,6 +12,7 @@
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
   scroll-padding-top: 18px;
+  scrollbar-gutter: stable;
 }
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd { margin: 0; }
@@ -132,13 +133,38 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   container-type: inline-size;
   box-shadow: inset 0 0 0 2px #3b3733, 1px 3px #1b1714, 6px 21px 30px -10px #26180f66;
 }
-.canvas-card img, .chart-play img { border-radius: 3%; width: 100%; }
+[data-inline] { display: block; border-radius: 3%; }
+[data-inline] img, #inline-player video { display: block; width: 100%; aspect-ratio: 1; border-radius: 3%; background: black; }
 .clip-label { display: flex; padding-top: 5%; gap: .65em; align-items: center; line-height: 1.4; }
 .canvas-card .clip-label { font-size: 5.2cqw; }
 .clip-label small { margin-left: auto; font: .9em var(--mono); color: #cbc7bf; }
 .clip-label .play-icon { color: #ff854b; }
-.chart-play:hover .play-icon, .hero-art:hover .play-icon { color: white; background: #ce531d; border-color: #ce531d; }
+[data-inline]:hover .play-icon, #inline-toggle:hover .play-icon { color: white; background: #ce531d; border-color: #ce531d; }
 .hero-art:hover .devices { transform: translateY(-5px) rotate(9deg); }
+#inline-player { position: relative; }
+#inline-player video { cursor: pointer; touch-action: manipulation; }
+#inline-player .clip-label { gap: .55em; }
+#inline-toggle { padding: .4em; margin: -.4em; }
+#inline-player.playing .play-icon::after {
+  width: .48em; height: .59em; margin: 0; box-sizing: border-box;
+  border: solid currentColor; border-width: 0 .15em;
+}
+#inline-seek {
+  margin: 0; min-width: 0; flex: 1; height: 1.65em; font-size: inherit;
+  cursor: pointer; accent-color: #ff854b; touch-action: pan-y;
+}
+#inline-time { min-width: 5ch; }
+#inline-speed {
+  padding: 0 .7em; font-size: .84em; height: 1.96em; border-radius: 2em;
+  background: #ffffff22; white-space: nowrap;
+}
+#inline-speed[aria-pressed=true] { background: #ff884f; color: #191713; }
+#inline-status:not(:empty) {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  font-size: 13px; text-align: center; width: max-content; max-width: 90%;
+  padding: 6px 12px; background: #141414e8; border-radius: 10px; pointer-events: none;
+}
+.canvas-card #inline-time { display: none; }
 
 /* Project covers */
 .projects { border-top: 1px solid var(--rule); padding: 44px 0 96px; }
@@ -290,7 +316,16 @@ dialog {
   width: min(900px, 95vw); max-height: 94dvh; border-radius: 18px; background: #181818; border: 0; color: #fff;
   padding: 0; box-shadow: 0 24px 85px #0004;
 }
-dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
+dialog::backdrop {
+  background: #121210a8; backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity .22s ease;
+}
+dialog.expanded::backdrop { opacity: 1; transition-duration: .31s; }
+dialog { transform-origin: top left; }
+#viewer .dialog-head { opacity: 0; transition: opacity .075s ease; }
+#viewer.expanded .dialog-head { opacity: 1; transition: opacity .16s ease .11s; }
+.capture.previewing { opacity: 0; }
+dialog.closing { pointer-events: none; }
 .dialog-head { padding: 14px 18px; gap: 8px; }
 .dialog-head .seg button { color: #ddd; }
 .dialog-head .seg button[aria-pressed=true] { background: #fafaf8; color: var(--ink); }
@@ -303,7 +338,7 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
 .clip-guide p { padding: 0; }
 #slow { margin-left: auto; flex-shrink: 0; border: 1px solid #666; padding: 5px 13px; border-radius: 18px; font-size: 13px; }
 #slow[aria-pressed=true] { background: white; color: #171717; }
-.media-status { color: #cecac5; font-size: 13px; padding-top: 0; }
+.media-status { color: #cecac5; font-size: 13px; padding-top: 0; min-height: calc(1.7em + 14px); }
 #retry { color: #ffaf7d; flex-shrink: 0; text-decoration: underline; }
 #source-video { margin-left: auto; flex-shrink: 0; }
 .media-status a:hover { color: white; }
@@ -430,5 +465,5 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, dialog::backdrop { transition: none !important; }
 }

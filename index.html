@@ -22,6 +22,7 @@
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
   scroll-padding-top: 18px;
+  scrollbar-gutter: stable;
 }
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd { margin: 0; }
@@ -142,13 +143,38 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   container-type: inline-size;
   box-shadow: inset 0 0 0 2px #3b3733, 1px 3px #1b1714, 6px 21px 30px -10px #26180f66;
 }
-.canvas-card img, .chart-play img { border-radius: 3%; width: 100%; }
+[data-inline] { display: block; border-radius: 3%; }
+[data-inline] img, #inline-player video { display: block; width: 100%; aspect-ratio: 1; border-radius: 3%; background: black; }
 .clip-label { display: flex; padding-top: 5%; gap: .65em; align-items: center; line-height: 1.4; }
 .canvas-card .clip-label { font-size: 5.2cqw; }
 .clip-label small { margin-left: auto; font: .9em var(--mono); color: #cbc7bf; }
 .clip-label .play-icon { color: #ff854b; }
-.chart-play:hover .play-icon, .hero-art:hover .play-icon { color: white; background: #ce531d; border-color: #ce531d; }
+[data-inline]:hover .play-icon, #inline-toggle:hover .play-icon { color: white; background: #ce531d; border-color: #ce531d; }
 .hero-art:hover .devices { transform: translateY(-5px) rotate(9deg); }
+#inline-player { position: relative; }
+#inline-player video { cursor: pointer; touch-action: manipulation; }
+#inline-player .clip-label { gap: .55em; }
+#inline-toggle { padding: .4em; margin: -.4em; }
+#inline-player.playing .play-icon::after {
+  width: .48em; height: .59em; margin: 0; box-sizing: border-box;
+  border: solid currentColor; border-width: 0 .15em;
+}
+#inline-seek {
+  margin: 0; min-width: 0; flex: 1; height: 1.65em; font-size: inherit;
+  cursor: pointer; accent-color: #ff854b; touch-action: pan-y;
+}
+#inline-time { min-width: 5ch; }
+#inline-speed {
+  padding: 0 .7em; font-size: .84em; height: 1.96em; border-radius: 2em;
+  background: #ffffff22; white-space: nowrap;
+}
+#inline-speed[aria-pressed=true] { background: #ff884f; color: #191713; }
+#inline-status:not(:empty) {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  font-size: 13px; text-align: center; width: max-content; max-width: 90%;
+  padding: 6px 12px; background: #141414e8; border-radius: 10px; pointer-events: none;
+}
+.canvas-card #inline-time { display: none; }
 
 /* Project covers */
 .projects { border-top: 1px solid var(--rule); padding: 44px 0 96px; }
@@ -300,7 +326,16 @@ dialog {
   width: min(900px, 95vw); max-height: 94dvh; border-radius: 18px; background: #181818; border: 0; color: #fff;
   padding: 0; box-shadow: 0 24px 85px #0004;
 }
-dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
+dialog::backdrop {
+  background: #121210a8; backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity .22s ease;
+}
+dialog.expanded::backdrop { opacity: 1; transition-duration: .31s; }
+dialog { transform-origin: top left; }
+#viewer .dialog-head { opacity: 0; transition: opacity .075s ease; }
+#viewer.expanded .dialog-head { opacity: 1; transition: opacity .16s ease .11s; }
+.capture.previewing { opacity: 0; }
+dialog.closing { pointer-events: none; }
 .dialog-head { padding: 14px 18px; gap: 8px; }
 .dialog-head .seg button { color: #ddd; }
 .dialog-head .seg button[aria-pressed=true] { background: #fafaf8; color: var(--ink); }
@@ -313,7 +348,7 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
 .clip-guide p { padding: 0; }
 #slow { margin-left: auto; flex-shrink: 0; border: 1px solid #666; padding: 5px 13px; border-radius: 18px; font-size: 13px; }
 #slow[aria-pressed=true] { background: white; color: #171717; }
-.media-status { color: #cecac5; font-size: 13px; padding-top: 0; }
+.media-status { color: #cecac5; font-size: 13px; padding-top: 0; min-height: calc(1.7em + 14px); }
 #retry { color: #ffaf7d; flex-shrink: 0; text-decoration: underline; }
 #source-video { margin-left: auto; flex-shrink: 0; }
 .media-status a:hover { color: white; }
@@ -440,7 +475,7 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, dialog::backdrop { transition: none !important; }
 }
 </style>
 </head>
@@ -472,16 +507,18 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
             <a class="reel-link" href="assets/karmapp-canvas.mp4" data-clip="canvas"><span class="play-icon" aria-hidden="true"></span>观看演示</a>
           </div>
         </div>
-        <a class="hero-art" href="assets/karmapp-canvas.mp4" data-clip="canvas" aria-label="播放 Karmapp 谱面预览录屏，9 秒">
+        <div class="hero-art">
           <span class="grooves" aria-hidden="true"></span>
-          <span class="devices">
-            <span class="device secondary"><img data-shot="karmapp-b50" width="390" height="844" alt="Karmapp 的 B50 成绩明细"><noscript><img src="assets/karmapp-b50.webp" width="390" height="844" alt="Karmapp 的 B50 成绩明细"></noscript></span>
-            <span class="canvas-card">
-              <img data-shot="karmapp-canvas" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹"><noscript><img src="assets/karmapp-canvas.webp" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹"></noscript>
-              <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>Karmapp · 谱面预览<small>00:09</small></span>
-            </span>
-          </span>
-        </a>
+          <div class="devices">
+            <a class="device secondary" href="#karmapp" aria-label="查看 Karmapp 项目"><img data-shot="karmapp-b50" width="390" height="844" alt="Karmapp 的 B50 成绩明细"><noscript><img src="assets/karmapp-b50.webp" width="390" height="844" alt="Karmapp 的 B50 成绩明细"></noscript></a>
+            <div class="canvas-card">
+              <a href="assets/karmapp-canvas.mp4" data-inline aria-label="原位播放 Karmapp 谱面实录，9 秒">
+                <img data-shot="karmapp-canvas" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹"><noscript><img src="assets/karmapp-canvas.webp" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹"></noscript>
+                <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>Karmapp · 谱面预览<small>00:09</small></span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -601,10 +638,12 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
           <button type="button" data-gallery="b50" aria-pressed="false">B50 查分</button>
         </div>
         <div class="feature-stage">
-          <a class="chart-play" href="assets/karmapp-canvas.mp4" data-clip="canvas">
-            <img data-shot="karmapp-canvas" alt="Canvas 谱面预览实录" width="640" height="640"><noscript><img src="assets/karmapp-canvas.webp" alt="Canvas 谱面预览实录" width="640" height="640"></noscript>
-            <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
-          </a>
+          <div class="chart-play">
+            <a href="assets/karmapp-canvas.mp4" data-inline>
+              <img data-shot="karmapp-canvas" alt="Canvas 谱面预览实录" width="640" height="640"><noscript><img src="assets/karmapp-canvas.webp" alt="Canvas 谱面预览实录" width="640" height="640"></noscript>
+              <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
+            </a>
+          </div>
           <a class="capture portrait" href="assets/karmapp-search.webp" target="_blank" rel="noopener" hidden>
             <img id="karmapp-image" data-shot="karmapp-search" alt="谱面搜索结果" width="690" height="1496"><noscript><img src="assets/karmapp-search.webp" alt="谱面搜索结果" width="690" height="1496"></noscript>
             <span>放大查看 <span class="arrow northeast"></span></span>
@@ -753,6 +792,17 @@ dialog::backdrop { background: #121210a8; backdrop-filter: blur(8px); }
   <a href="#top">返回顶部 <span class="arrow up" aria-hidden="true"></span></a>
 </footer>
 
+<div id="inline-player" hidden>
+  <video muted playsinline preload="none" data-cover="karmapp-canvas" aria-label="Karmapp 谱面实录" data-original="assets/karmapp-canvas.mp4"></video>
+  <div class="clip-label">
+    <button type="button" id="inline-toggle" aria-label="暂停"><span class="play-icon" aria-hidden="true"></span></button>
+    <input id="inline-seek" type="range" min="0" max="9" step="0.01" value="0" aria-label="谱面播放进度">
+    <small id="inline-time">00:00</small>
+    <button type="button" id="inline-speed" aria-pressed="false">半速</button>
+  </div>
+  <span role="status" id="inline-status"></span>
+</div>
+
 <dialog id="reel" aria-label="项目运行录屏">
   <div class="dialog-head">
     <div role="group" aria-label="选择录屏" class="seg">
@@ -812,7 +862,9 @@ function showRoute() {
   const route = location.hash.slice(1);
   const current = cases.find(article => article.id === route);
   const isDetail = Boolean(current);
-  document.querySelector("dialog[open]")?.close();
+  const popup = document.querySelector("dialog[open]");
+  if (popup) finishClose(popup);
+  stopInline();
   byId("overview").hidden = isDetail;
   byId("case-view").hidden = !isDetail;
   cases.forEach(article => { article.hidden = article !== current; });
@@ -829,10 +881,6 @@ function showRoute() {
   const section = ["projects", "engineering"].includes(route) ? byId(route) : byId("top");
   section.scrollIntoView({ behavior: "instant" });
 }
-
-showRoute();
-document.documentElement.classList.add("ready");
-window.addEventListener("hashchange", showRoute);
 
 // The build streams the media after the layout. A tab can be opened before its
 // bytes arrive, so refresh only elements still pointing at that asset.
@@ -904,6 +952,7 @@ for (const { attribute, id, shots } of galleries) {
     const [file, alt, caption] = shots[key];
     selectButton(group, button);
     if (id === "karmapp") {
+      if (key !== "canvas") stopInline();
       document.querySelector(".chart-play").hidden = key !== "canvas";
       image.closest("a").hidden = key === "canvas";
     }
@@ -916,16 +965,83 @@ for (const { attribute, id, shots } of galleries) {
 }
 
 const viewer = byId("viewer");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let opener;
+let zoom;
+
+// Anchor the enlarged image to the bounds of its thumbnail. The header appears
+// as the surrounding frame opens, without stretching the image itself.
+function compactFrame(dialog) {
+  const box = dialog.getBoundingClientRect();
+  const source = opener.getBoundingClientRect();
+  const still = dialog === viewer;
+  const target = still ? viewer.querySelector("img").getBoundingClientRect() : box;
+  const scale = still && source.width && target.width ? source.width / target.width : Math.min(.52, Math.max(.2, source.width / box.width));
+  const left = source.left + source.width / 2 - box.left - (target.left - box.left + target.width / 2) * scale;
+  const top = source.top + source.height / 2 - box.top - (target.top - box.top + target.height / 2) * scale;
+  const inset = still ? Math.max(0, target.top - box.top) : 0;
+  return {
+    transform: "translate(" + left + "px, " + top + "px) scale(" + scale + ")",
+    clipPath: "inset(" + inset + "px 0 0 round " + (still ? 14 / scale : 32) + "px)",
+    opacity: still ? 1 : 0
+  };
+}
+const fullFrame = { transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0 0 round 18px)", opacity: 1 };
+function expand(dialog, source) {
+  stopInline();
+  opener = source;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  // Settle the backdrop's initial style before starting its fade.
+  getComputedStyle(dialog, "::backdrop").opacity;
+  if (dialog === viewer) getComputedStyle(viewer.querySelector(".dialog-head")).opacity;
+  dialog.classList.add("expanded");
+  if (reduceMotion.matches || !dialog.animate) return;
+  const start = compactFrame(dialog);
+  opener.closest(".capture")?.classList.add("previewing");
+  zoom = dialog.animate([start, fullFrame], { duration: 345, easing: "cubic-bezier(.2,.78,.22,1)" });
+}
+function finishClose(dialog) {
+  if (dialog === reel && activeClip) stopReel();
+  zoom?.cancel();
+  zoom = null;
+  opener?.closest(".capture")?.classList.remove("previewing");
+  dialog.classList.remove("expanded", "closing");
+  dialog.close();
+  opener = null;
+}
+function collapse(dialog) {
+  if (!dialog.open || dialog.classList.contains("closing")) return;
+  if (dialog === reel) stopReel();
+  if (!zoom || reduceMotion.matches || !opener?.offsetWidth) return finishClose(dialog);
+  dialog.classList.remove("expanded");
+  dialog.classList.add("closing");
+  // A quick Escape can interrupt the opening animation halfway through.
+  const style = getComputedStyle(dialog);
+  const start = { transform: style.transform, clipPath: style.clipPath, opacity: style.opacity };
+  zoom.cancel();
+  zoom = dialog.animate([start, compactFrame(dialog)], {
+    duration: 235, easing: "cubic-bezier(.37,0,.26,1)", fill: "forwards"
+  });
+  zoom.onfinish = () => finishClose(dialog);
+}
 buttons(".capture").forEach(link => link.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
   event.preventDefault();
   const image = viewer.querySelector("img");
   const thumb = link.querySelector("img");
   image.alt = thumb.alt;
+  // Reserve the final rectangle even during the first decode of a new image.
+  const width = thumb.naturalWidth || thumb.width;
+  const height = thumb.naturalHeight || thumb.height;
+  if (width && height) {
+    image.style.aspectRatio = width + " / " + height;
+    image.style.width = "min(" + width + "px, 96vw, " + 82 * width / height + "dvh)";
+  }
   if (thumb.dataset.shot) updateImage(image, thumb.dataset.shot);
   else image.src = link.href;
   viewer.querySelector(".original").href = link.href;
-  viewer.showModal();
+  expand(viewer, thumb);
 }));
 
 // Reuse one local copy per recording, including on mobile and in the offline file.
@@ -943,7 +1059,9 @@ function addClip(id, data) {
   recordings.set(id, url);
   if (offline) {
     buttons("[data-clip]").filter(a => a.dataset.clip === id).forEach(a => { a.href = url; });
+    if (id === "canvas") buttons("[data-inline]").forEach(a => { a.href = url; });
   }
+  if (id === "canvas" && inlineLink && waitingInline) startInline();
   const video = byId("clip-" + id).querySelector("video");
   if (reel.open && activeClip === id && (!video.src || video.readyState < 2 || video.error)) {
     startClip(id);
@@ -1005,8 +1123,7 @@ canvasVideo.addEventListener("ratechange", () => {
   put("slow", slow ? "恢复原速" : "半速播放");
 });
 
-function playClip(id) {
-  if (!reel.open) reel.showModal();
+function playClip(id, source) {
   activeClip = id;
   selectButton(videoTabs, videoTabs.find(tab => tab.dataset.video === id));
   for (const clip of clips) {
@@ -1017,32 +1134,146 @@ function playClip(id) {
     } else {
       byId("source-video").hidden = offline;
       byId("source-video").href = video.dataset.original;
-      startClip(id);
     }
   }
+  if (!reel.open) expand(reel, source);
+  startClip(id);
 }
 
 buttons("[data-clip]").forEach(link => link.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || !reel.showModal) return;
   event.preventDefault();
-  playClip(link.dataset.clip);
+  playClip(link.dataset.clip, link);
 }));
 videoTabs.forEach(tab => tab.addEventListener("click", () => playClip(tab.dataset.video)));
-reel.addEventListener("close", () => {
-  if (reel.open) return;
+function stopReel() {
   clearTimeout(waitTimer);
   activeClip = "";
   reel.querySelectorAll("video").forEach(video => video.pause());
-});
+}
 document.querySelectorAll("dialog").forEach(dialog => {
-  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  dialog.querySelector(".close").addEventListener("click", () => collapse(dialog));
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    collapse(dialog);
+  });
   dialog.addEventListener("click", event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        event.clientY < rect.top || event.clientY > rect.bottom) collapse(dialog);
   });
 });
+
+// The two chart cards share a single player and the same recording as the reel.
+const inlinePlayer = byId("inline-player");
+const inlineVideo = inlinePlayer.querySelector("video");
+const inlineSeek = byId("inline-seek");
+const inlineToggle = byId("inline-toggle");
+const inlineSpeed = byId("inline-speed");
+const originalChart = inlineVideo.dataset.original || inlineVideo.getAttribute("src");
+let inlineLink;
+let waitingInline = false;
+let inlineTimer;
+
+function stopInline() {
+  if (!inlineLink) return;
+  clearTimeout(inlineTimer);
+  waitingInline = false;
+  inlineVideo.pause();
+  inlinePlayer.hidden = true;
+  inlineLink.hidden = false;
+  inlineLink = null;
+}
+function updateInlineTime() {
+  const seconds = inlineVideo.currentTime || 0;
+  inlineSeek.value = seconds;
+  inlineSeek.setAttribute("aria-valuetext", seconds.toFixed(1) + " 秒");
+  put("inline-time", "00:" + String(Math.floor(seconds)).padStart(2, "0"));
+}
+function updateInlineButton() {
+  const playing = !inlineVideo.paused;
+  inlinePlayer.classList.toggle("playing", playing);
+  const label = playing ? "暂停" : inlineVideo.ended ? "重新播放" : "播放";
+  inlineToggle.setAttribute("aria-label", label);
+  inlineToggle.title = label;
+}
+function resumeInline() {
+  inlineVideo.play().catch(error => {
+    if (!inlineLink || error.name === "AbortError" || inlineVideo.error) return;
+    put("inline-status", "点击画面继续播放");
+  });
+}
+function startInline(original = false) {
+  clearTimeout(inlineTimer);
+  const url = original || !packed ? originalChart : recordings.get("canvas");
+  waitingInline = !url;
+  put("inline-status", "正在加载谱面…");
+  if (!url) {
+    inlineTimer = setTimeout(() => {
+      if (!offline) startInline(true);
+      else put("inline-status", "点击画面重试");
+    }, 6000);
+    return;
+  }
+  inlineTimer = setTimeout(() => {
+    if (inlineVideo.readyState < 2) put("inline-status", "加载较慢，点击重试");
+  }, 6500);
+  if (inlineVideo.getAttribute("src") !== url || inlineVideo.error) inlineVideo.src = url;
+  inlineVideo.currentTime = 0;
+  inlineVideo.playbackRate = 1;
+  inlineSpeed.setAttribute("aria-pressed", "false");
+  put("inline-speed", "半速");
+  updateInlineTime();
+  resumeInline();
+}
+function toggleInline() {
+  if (waitingInline || inlineVideo.error || !inlineVideo.src || inlineVideo.readyState < 2) startInline();
+  else if (inlineVideo.paused) resumeInline();
+  else inlineVideo.pause();
+}
+buttons("[data-inline]").forEach(link => link.addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  stopInline();
+  inlineLink = link;
+  link.parentElement.append(inlinePlayer);
+  link.hidden = true;
+  inlinePlayer.hidden = false;
+  inlineToggle.focus({ preventScroll: true });
+  startInline();
+}));
+inlineVideo.addEventListener("playing", () => {
+  if (!inlineLink) { inlineVideo.pause(); return; }
+  clearTimeout(inlineTimer);
+  put("inline-status", "");
+});
+inlineVideo.addEventListener("error", () => {
+  if (!inlineLink) return;
+  clearTimeout(inlineTimer);
+  if (!offline && inlineVideo.src.startsWith("blob:")) startInline(true);
+  else put("inline-status", "点击画面重试");
+});
+inlineVideo.addEventListener("loadedmetadata", () => { inlineSeek.max = inlineVideo.duration; });
+inlineVideo.addEventListener("timeupdate", updateInlineTime);
+["play", "pause", "ended"].forEach(name => inlineVideo.addEventListener(name, updateInlineButton));
+inlineVideo.addEventListener("click", toggleInline);
+inlineToggle.addEventListener("click", toggleInline);
+inlineSeek.addEventListener("input", () => {
+  if (inlineVideo.readyState) inlineVideo.currentTime = inlineSeek.valueAsNumber;
+  updateInlineTime();
+});
+inlineSpeed.addEventListener("click", () => {
+  const slow = inlineVideo.playbackRate !== .5;
+  inlineVideo.playbackRate = slow ? .5 : 1;
+  inlineSpeed.setAttribute("aria-pressed", String(slow));
+  put("inline-speed", slow ? "原速" : "半速");
+  if (inlineVideo.paused && inlineVideo.src) resumeInline();
+});
+
+showRoute();
+document.documentElement.classList.add("ready");
+window.addEventListener("hashchange", showRoute);
 
 // WeChat service: sample request and response, with illustrative crowd counts.
 let chatMode = "coin";

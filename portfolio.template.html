@@ -37,16 +37,18 @@
             <a class="reel-link" href="assets/karmapp-canvas.mp4" data-clip="canvas"><span class="play-icon" aria-hidden="true"></span>观看演示</a>
           </div>
         </div>
-        <a class="hero-art" href="assets/karmapp-canvas.mp4" data-clip="canvas" aria-label="播放 Karmapp 谱面预览录屏，9 秒">
+        <div class="hero-art">
           <span class="grooves" aria-hidden="true"></span>
-          <span class="devices">
-            <span class="device secondary"><img src="assets/karmapp-b50.webp" width="390" height="844" alt="Karmapp 的 B50 成绩明细"></span>
-            <span class="canvas-card">
-              <img src="assets/karmapp-canvas.webp" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹">
-              <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>Karmapp · 谱面预览<small>00:09</small></span>
-            </span>
-          </span>
-        </a>
+          <div class="devices">
+            <a class="device secondary" href="#karmapp" aria-label="查看 Karmapp 项目"><img src="assets/karmapp-b50.webp" width="390" height="844" alt="Karmapp 的 B50 成绩明细"></a>
+            <div class="canvas-card">
+              <a href="assets/karmapp-canvas.mp4" data-inline aria-label="原位播放 Karmapp 谱面实录，9 秒">
+                <img src="assets/karmapp-canvas.webp" width="640" height="640" alt="Karmapp 谱面预览中的长按音符和滑动轨迹">
+                <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>Karmapp · 谱面预览<small>00:09</small></span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -166,10 +168,12 @@
           <button type="button" data-gallery="b50" aria-pressed="false">B50 查分</button>
         </div>
         <div class="feature-stage">
-          <a class="chart-play" href="assets/karmapp-canvas.mp4" data-clip="canvas">
-            <img src="assets/karmapp-canvas.webp" alt="Canvas 谱面预览实录" width="640" height="640">
-            <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
-          </a>
+          <div class="chart-play">
+            <a href="assets/karmapp-canvas.mp4" data-inline>
+              <img src="assets/karmapp-canvas.webp" alt="Canvas 谱面预览实录" width="640" height="640">
+              <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
+            </a>
+          </div>
           <a class="capture portrait" href="assets/karmapp-search.webp" target="_blank" rel="noopener" hidden>
             <img id="karmapp-image" src="assets/karmapp-search.webp" alt="谱面搜索结果" width="690" height="1496">
             <span>放大查看 <span class="arrow northeast"></span></span>
@@ -317,6 +321,17 @@
   <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>吴信源</a>
   <a href="#top">返回顶部 <span class="arrow up" aria-hidden="true"></span></a>
 </footer>
+
+<div id="inline-player" hidden>
+  <video muted playsinline preload="none" poster="assets/karmapp-canvas.webp" aria-label="Karmapp 谱面实录" src="assets/karmapp-canvas.mp4"></video>
+  <div class="clip-label">
+    <button type="button" id="inline-toggle" aria-label="暂停"><span class="play-icon" aria-hidden="true"></span></button>
+    <input id="inline-seek" type="range" min="0" max="9" step="0.01" value="0" aria-label="谱面播放进度">
+    <small id="inline-time">00:00</small>
+    <button type="button" id="inline-speed" aria-pressed="false">半速</button>
+  </div>
+  <span role="status" id="inline-status"></span>
+</div>
 
 <dialog id="reel" aria-label="项目运行录屏">
   <div class="dialog-head">
