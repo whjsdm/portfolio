@@ -32,8 +32,8 @@ def convert(source, target, *options):
 def compact(source, folder):
     target = folder / source.name
     if source.suffix == '.webp':
-        # Keep labels legible when the WeChat chart is enlarged.
-        if source.stem == 'wechat-checkins':
+        # Keep text and the demo QR patterns crisp.
+        if source.stem.startswith('wechat-'):
             return source.read_bytes()
         width = 960 if source.stem.startswith(('handreview', 'chromai')) else 390
         small = convert(source, target, '-vf', f'scale={width}:-1:flags=lanczos',

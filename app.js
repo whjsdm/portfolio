@@ -496,11 +496,9 @@ showRoute();
 document.documentElement.classList.add("ready");
 window.addEventListener("hashchange", showRoute);
 
-// Local WeChat walkthrough. All prices are example amounts in cents.
-const venues = [
-  { name: "南山店", price: 25 },
-  { name: "福田店", price: 30 }
-];
+// This conversation runs entirely in the browser. QR payloads contain only demo text.
+const demoCodes = ["wechat-demo-1", "wechat-demo-2", "wechat-demo-3"];
+const coinPrice = 26; // cents
 const chat = byId("chat-demo");
 const photo = byId("chat-photo");
 const choices = byId("chat-choices");
@@ -511,8 +509,15 @@ const priceText = cents => (cents / 100).toFixed(2);
 let chatMode = "coin";
 let chatTimer;
 let automatic = false;
-let venue;
-let count;
+let phase;
+let total;
+let ticker;
+let acceptAt;
+let deadline;
+let validUntil;
+let qrCard;
+let codeIndex = 0;
+const countdown = byId("chat-clock");
 
 function appendMessage(text, user = false) {
   const row = text === photo ? photo : document.createElement("div");
@@ -520,10 +525,14 @@ function appendMessage(text, user = false) {
     photo.hidden = false;
   } else {
     row.className = user ? "message user" : "message";
-    const bubble = document.createElement("div");
-    bubble.className = user ? "bubble user" : "bubble";
-    bubble.textContent = text;
-    row.append(bubble);
+    if (typeof text === "string") {
+      const bubble = document.createElement("div");
+      bubble.className = user ? "bubble user" : "bubble";
+      bubble.textContent = text;
+      row.append(bubble);
+    } else {
+      row.append(text);
+    }
   }
   chat.append(row);
   if (!reduceMotion.matches && row.animate && chat.offsetWidth) {
@@ -534,6 +543,7 @@ function appendMessage(text, user = false) {
 }
 
 function clearComposer(hint = "") {
+  choices.parentElement.classList.remove("ready-to-send");
   choices.replaceChildren();
   amountForm.hidden = true;
   countInput.removeAttribute("aria-invalid");
@@ -548,6 +558,7 @@ function option(label, action, id = "") {
   button.textContent = label;
   button.addEventListener("click", action);
   choices.append(button);
+  return button;
 }
 
 // Only one reply or automatic user action is pending at a time.
@@ -567,8 +578,8 @@ function exchange(request, reply, next) {
     const room = parseFloat(getComputedStyle(chat).maxHeight);
     const overflow = chat.getBoundingClientRect().top + room + 90 - window.innerHeight;
     const available = chat.closest(".demo").getBoundingClientRect().top - 12;
-    if (overflow > 0 && available > 0) {
-      window.scrollBy({ top: Math.min(overflow + 36, available), behavior: reduceMotion.matches ? "instant" : "smooth" });
+    if (overflow + 88 > 0 && available > 0) {
+      window.scrollBy({ top: Math.min(overflow + 100, available), behavior: reduceMotion.matches ? "instant" : "smooth" });
     }
   }
   byId("chat-reset").hidden = false;
@@ -576,23 +587,38 @@ function exchange(request, reply, next) {
   waitForChat(() => {
     appendMessage(reply);
     next();
-  }, 600, "机厅助手正在回复…");
+  }, 600, "Ai咔玛正在回复…");
+}
+
+function commandBox(placeholder, value = "") {
+  countInput.placeholder = placeholder;
+  countInput.value = value;
+  amountForm.hidden = false;
+}
+
+function stopChatTimers() {
+  clearTimeout(chatTimer);
+  clearTimeout(ticker);
+  countdown.hidden = true;
 }
 
 function resetChat() {
-  clearTimeout(chatTimer);
+  stopChatTimers();
+  phase = "start";
   automatic = false;
-  venue = null;
-  count = 0;
-  countInput.value = "";
+  qrCard = null;
   byId("chat-reset").hidden = true;
   clearComposer();
   photo.hidden = true;
   chat.replaceChildren(photo);
   if (chatMode === "coin") {
-    appendMessage("在群里发送「取币」就能开始。");
-    option("发送「取币」", () => startCoin(false), "chat-send");
-    option("自动演示", () => startCoin(true), "chat-auto");
+    const intro = document.createElement("div");
+    intro.className = "chat-intro";
+    intro.innerHTML = "<strong>在取币机前，试着发一条群消息</strong><p>输入币数加 b，例如 16b 代表买 16 枚币。也可以点自动演示，看完整流程。</p>";
+    chat.append(intro);
+    commandBox("例如 20b", "16b");
+    choices.parentElement.classList.add("ready-to-send");
+    option("自动演示", () => startCoin(true), "chat-auto").classList.remove("primary");
   } else {
     appendMessage("想避开高峰？可以查打卡人数。");
     option("查询到店人数", () => exchange("哪个时段人少一点？", photo, () => {
@@ -602,69 +628,182 @@ function resetChat() {
   }
 }
 
+function finishChat(message, label) {
+  phase = "done";
+  stopChatTimers();
+  clearComposer();
+  if (qrCard) qrCard.dataset.state = label;
+  appendMessage(message);
+  byId("chat-reset").hidden = true;
+  option("重新体验", resetChat);
+  option("自动演示", () => { resetChat(); startCoin(true); }, "chat-auto");
+}
+
+function inputError(message) {
+  countInput.setAttribute("aria-invalid", "true");
+  put("chat-hint", message);
+  countInput.focus({ preventScroll: true });
+}
+
+function coinNotice() {
+  const notice = document.createElement("div");
+  notice.className = "bubble notice";
+  const title = document.createElement("strong");
+  title.textContent = "Ai咔玛：取币须知";
+  const quote = document.createElement("span");
+  quote.className = "quote";
+  quote.textContent = "@玩家  你需要支付 " + total + " 大米（平均每币 " + priceText(coinPrice) + " 大米）。\n6 秒后开始识别支付。";
+  notice.append(title, [
+    "买币前请先到自助取币机前等待。",
+    "请给机器人转账，红包交易无效。",
+    "二维码图片有效期为 15 秒，请及时扫描，避免被他人使用。",
+    "无法取币时，请尽快联系开发者（群主）人工处理。",
+    "支付时间为 60 秒。不买了或想换个数量，请发送 取消 / 不买了 / 算了。",
+    "注：每次取币均会强制弹出这个硬控你10秒哈哈哈哈"
+  ].join("\n"), quote);
+  return notice;
+}
+
 function startCoin(auto) {
+  if (phase !== "start") return;
+  const keyword = countInput.value.trim().toLowerCase();
+  const count = Number(keyword.slice(0, -1));
+  if (!/^[1-9]\d*b$/.test(keyword) || !Number.isSafeInteger(count * coinPrice)) {
+    return inputError("请发送正整数加 b，例如 20b。");
+  }
+  total = priceText(count * coinPrice);
   automatic = auto;
-  askVenue("取币");
-}
-
-function askVenue(message) {
-  const list = venues.map(item => item.name + "　" + priceText(item.price) + " 元 / 枚").join("\n");
-  exchange(message, "请选择取币机厅，回复店名即可。\n" + list, () => {
-    if (automatic) return waitForChat(() => chooseVenue(venues[0]), 1400, "自动演示中 · 选择机厅");
-    venues.forEach(item => option(item.name, () => chooseVenue(item)));
+  phase = "notice";
+  chat.querySelector(".chat-intro")?.remove();
+  exchange(keyword, coinNotice(), () => {
+    phase = "payment";
+    const now = Date.now();
+    acceptAt = now + 6000;
+    deadline = now + 60000;
+    if (!automatic) {
+      option("模拟转账 ¥" + total, transfer, "chat-pay").disabled = true;
+      option("取消", () => cancelPayment("取消"));
+      commandBox("取消 / 不买了 / 算了");
+    }
+    startClock();
   });
 }
 
-function chooseVenue(item) {
-  venue = item;
-  askCount(venue.name);
+// Absolute deadlines keep the countdown accurate even after a backgrounded tab resumes.
+function startClock() {
+  clearTimeout(ticker);
+  countdown.hidden = false;
+  tick();
 }
 
-function askCount(message) {
-  exchange(message, "已选" + venue.name + "，每枚 " + priceText(venue.price) + " 元。\n要取多少枚？请回复数字。", () => {
-    if (automatic) return waitForChat(() => reviewCount(50), 1250, "自动演示中 · 输入数量");
-    countInput.value = count || "";
-    amountForm.hidden = false;
-    countInput.focus({ preventScroll: true });
-    countInput.select();
-  });
+function tick() {
+  const now = Date.now();
+  const remaining = Math.ceil((deadline - now) / 1000);
+  if (remaining <= 0) {
+    if (phase === "payment") finishChat("Ai咔玛：@玩家  支付已超时，本次取币已取消。");
+    else finishChat("Ai咔玛：@玩家  超过60秒未检测到关键词，程序退出。", "已结束");
+    return;
+  }
+  const prefix = automatic ? "自动演示 · " : "";
+  if (phase === "payment") {
+    const wait = Math.ceil((acceptAt - now) / 1000);
+    if (wait <= 0 && automatic) return transfer();
+    if (!automatic) byId("chat-pay").disabled = wait > 0;
+    countdown.textContent = prefix + (wait > 0 ? wait + " 秒后识别转账" : "可模拟转账") + " · 支付剩余 " + remaining + " 秒";
+  } else if (qrCard) {
+    const seconds = Math.ceil((validUntil - now) / 1000);
+    if (seconds <= 0 && !qrCard.dataset.state) qrCard.dataset.state = "已过期";
+    countdown.textContent = prefix + (seconds > 0 ? "取币码剩余 " + seconds + " 秒" : "码已过期，请发 karma") +
+      " · 会话剩余 " + remaining + " 秒";
+  }
+  // A replacement QR starts on its own second boundary. Keep the original
+  // session deadline even when it falls between two QR countdown updates.
+  const nextSecond = end => (end - now) % 1000 || 1000;
+  const secondary = phase === "payment" ? acceptAt : validUntil;
+  const delay = Math.min(nextSecond(deadline), secondary > now ? nextSecond(secondary) : 1000);
+  ticker = setTimeout(tick, delay);
 }
 
-function reviewCount(value) {
-  count = value;
-  const summary = "请核对取币信息\n机厅　" + venue.name +
-    "\n数量　" + count + " 枚 × " + priceText(venue.price) + " 元" +
-    "\n合计　" + priceText(count * venue.price) + " 元\n无误请回复「确认取币」。";
-  exchange(String(count), summary, () => {
-    if (automatic) return waitForChat(confirmCoins, 1900, "自动演示中 · 核对信息");
-    option("确认取币", confirmCoins, "chat-confirm");
-    option("改数量", () => askCount("修改数量"));
-    option("换机厅", () => askVenue("更换机厅"));
-  });
+function cancelPayment(word) {
+  if (phase !== "payment") return;
+  if (Date.now() >= deadline) return tick();
+  stopChatTimers();
+  phase = "cancel";
+  appendMessage(word, true);
+  waitForChat(() => finishChat("Ai咔玛：已取消本次取币。"), 520, "Ai咔玛正在回复…");
 }
 
-function confirmCoins() {
-  exchange("确认取币", "已确认，正在出币，请稍候。", () => {
-    waitForChat(() => {
-      appendMessage("取币完成！请在" + venue.name + "取币口收好 " + count + " 枚游戏币。");
-      byId("chat-reset").hidden = true;
-      option("再取一次", () => { resetChat(); startCoin(false); }, "chat-send");
-      option("自动演示", () => { resetChat(); startCoin(true); }, "chat-auto");
-    }, 1100, "模拟出币中…");
-  });
+function transfer() {
+  const now = Date.now();
+  if (phase !== "payment" || now < acceptAt) return;
+  if (now >= deadline) return tick();
+  stopChatTimers();
+  phase = "verifying";
+  const card = document.createElement("div");
+  card.className = "transfer";
+  card.innerHTML = '<div class="transfer-detail"><div>向Ai咔玛转账 ¥<span></span><small>待接收</small></div></div><small>微信转账 · 模拟</small>';
+  card.querySelector("span").textContent = total;
+  appendMessage(card, true);
+  waitForChat(() => {
+    card.classList.add("accepted");
+    card.querySelector("small").textContent = "已被接收";
+    appendMessage("Ai咔玛：识别到金额：" + total + "，时间验证通过");
+    waitForChat(issueCode, 650, "正在发送取币码…");
+  }, 850, "正在核验转账金额和时间…");
+}
+
+function issueCode() {
+  if (qrCard && Date.now() >= deadline) return tick();
+  if (!qrCard) deadline = Date.now() + 60000;
+  else qrCard.dataset.state = "已换码";
+  validUntil = Date.now() + 15000;
+  qrCard = document.createElement("div");
+  qrCard.className = "qr-demo";
+  const image = new Image();
+  image.alt = "演示二维码，仅包含示例文字，不能用于取币或支付";
+  updateImage(image, demoCodes[codeIndex++ % demoCodes.length]);
+  qrCard.append(image);
+  appendMessage(qrCard);
+  phase = "code";
+  startClock();
+  waitForChat(() => {
+    appendMessage("Ai咔玛：请尽快扫码。二维码过期或截图不正确，请发 karma 重新获取。取币成功请发 mar 确认，60 秒后会话自动结束。");
+    phase = "scan";
+    if (automatic) {
+      waitForChat(() => scanCommand("mar"), 2600, "模拟扫码取币中…");
+    } else {
+      option("取币成功 · mar", () => scanCommand("mar"), "chat-mar");
+      option("换码 · karma", () => scanCommand("karma"), "chat-karma");
+      commandBox("输入 karma 或 mar");
+    }
+  }, 650, "");
+}
+
+function scanCommand(word) {
+  if (phase !== "scan") return;
+  if (Date.now() >= deadline) return tick();
+  if (word !== "karma" && word !== "mar") return inputError("发送 karma 换码，或在取币成功后发送 mar。");
+  appendMessage(word, true);
+  if (word === "karma") {
+    phase = "refresh";
+    waitForChat(issueCode, 650, "Ai咔玛正在重新截图…");
+  } else {
+    phase = "confirm";
+    stopChatTimers();
+    waitForChat(() => finishChat("Ai咔玛：@玩家  已确认取币，交易完毕。", "已确认"), 550, "Ai咔玛正在回复…");
+  }
 }
 
 amountForm.addEventListener("submit", event => {
   event.preventDefault();
   if (amountForm.hidden) return;
-  const value = countInput.value.trim();
-  if (!/^\d+$/.test(value) || Number(value) < 1 || !Number.isSafeInteger(Number(value) * venue.price)) {
-    countInput.setAttribute("aria-invalid", "true");
-    put("chat-hint", "请输入有效的正整数，例如 50。");
-    countInput.focus({ preventScroll: true });
-    return;
+  const word = countInput.value.trim().toLowerCase();
+  if (phase === "start") return startCoin(false);
+  if (phase === "payment") {
+    if (["取消", "不买了", "算了"].includes(word)) return cancelPayment(word);
+    return inputError("请使用模拟转账，或发送「取消」「不买了」「算了」。");
   }
-  reviewCount(Number(value));
+  if (phase === "scan") scanCommand(word);
 });
 countInput.addEventListener("input", () => {
   countInput.removeAttribute("aria-invalid");

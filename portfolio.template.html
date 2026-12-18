@@ -104,7 +104,7 @@
           <div class="cover bot">
             <div class="cover-head"><h3>微信社群机器人</h3><span>取币与到店查询 · 模拟会话</span></div>
             <div class="cover-art conversation" aria-hidden="true">
-              <span>想取 50 枚币，怎么操作？</span><span>请选择取币的机厅。</span>
+              <span>16b</span><span>Ai咔玛：你需要支付 4.16 大米。</span>
               <span class="typing"><i></i><i></i><i></i></span>
             </div>
             <span class="open"><span class="arrow northeast"></span></span>
@@ -265,17 +265,18 @@
       <div class="case-copy">
         <p class="eyebrow">社群运营与自动化开发<span class="slash">/</span>2023.03 — 2024.06</p>
         <h1 id="wechat-title" tabindex="-1">微信社群机器人</h1>
-        <p class="lead">把机厅取币服务放进玩家常用的微信群。</p>
-        <p>玩家到店前关心币价和排队情况，到店后则希望尽快取币。我将这些需求整合进群内服务，减少玩家反复找人咨询的步骤。</p>
+        <p class="lead">发一句「20b」，就能买 20 枚游戏币。</p>
+        <p>我与多地机厅协商购币折扣，把取币服务接入玩家常用的微信群。玩家到达自助取币机后，发一条消息就能查到应付金额，转账后凭二维码取币。</p>
         <dl class="facts">
-          <div><dt>取币服务</dt><dd>我与多地机厅协商购币折扣，把选机厅、填写数量和确认取币串成一段群聊。玩家确认前可以核对机厅、币价和总额。</dd></div>
+          <div><dt>识别购币指令</dt><dd>机器人从「数量 + b」中读出币数，计算总价并回复取币须知。玩家可以在转账前取消，重新发送想买的数量。</dd></div>
+          <div><dt>核验与发码</dt><dd>核对微信转账金额和支付时间后，机器人发送有效期为 15 秒的取币码。码过期可发「karma」换码，取币成功后发「mar」确认。</dd></div>
           <div><dt>到店参考</dt><dd>按时段统计群内打卡人数，用 Matplotlib 生成柱状图，作为图片发到群里，方便玩家避开高峰。</dd></div>
         </dl>
         <p class="stack">Python / WxAuto / MySQL / Matplotlib</p>
       </div>
       <section class="demo simulation" aria-label="社群机器人模拟会话">
         <div class="chat-heading">
-          <h2>群内服务演示</h2>
+          <h2>Ai咔玛 · 群聊演示</h2>
           <button type="button" id="chat-reset" hidden>重新开始</button>
         </div>
         <div class="seg" role="group" aria-label="选择群内服务">
@@ -292,12 +293,13 @@
         <div class="chat-actions">
           <div id="chat-choices"></div>
           <form id="chat-amount" hidden>
-            <input id="coin-count" type="text" inputmode="numeric" autocomplete="off" aria-label="取币数量（枚）" placeholder="输入取币数量" aria-describedby="chat-hint">
-            <button class="button primary small" type="submit">发送</button>
+            <input id="coin-count" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="发送群聊指令" placeholder="例如 20b" aria-describedby="chat-hint">
+            <button class="button primary small" id="command-send" type="submit">发送</button>
           </form>
+          <div id="chat-clock" hidden></div>
           <span id="chat-hint" role="status"></span>
         </div>
-        <p class="source-note">模拟群聊，机厅、币价和人数均为示例。演示不会扣款或出币。</p>
+        <p class="source-note">仅供体验，转账和二维码均为模拟，不会扣款或出币。</p>
       </section>
     </article>
     <article class="case" id="receipt" aria-labelledby="receipt-title">
