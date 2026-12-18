@@ -1,69 +1,146 @@
-const buttons = (selector) => [...document.querySelectorAll(selector)];
-const byId = (id) => document.getElementById(id);
-const put = (id, content) => { byId(id).textContent = content; };
+const byId = id => document.getElementById(id);
+const buttons = selector => [...document.querySelectorAll(selector)];
+const put = (id, text) => { byId(id).textContent = text; };
 
 function selectButton(group, selected) {
-  group.forEach(button => {
-    const active = button === selected;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
+  group.forEach(button => button.setAttribute("aria-pressed", String(button === selected)));
 }
 
-// Karmapp: screenshots from the project's existing presentation assets.
-const gallery = {
-  analysis: ["assets/karmapp-analysis.webp", "能力雷达分析页面", "从各类技巧的能力分布中识别练习方向。"],
-  recommend: ["assets/karmapp-recommend.webp", "练习推荐页面", "根据目标成绩与当前表现，获取辅助选曲建议。"],
-  home: ["assets/karmapp-home.webp", "Karmapp 实际启动界面", "已上线产品的启动界面。"]
-};
-const galleryButtons = buttons("[data-gallery]");
-galleryButtons.forEach(button => button.addEventListener("click", () => {
-  selectButton(galleryButtons, button);
-  const [src, alt, caption] = gallery[button.dataset.gallery];
-  const image = byId("karmapp-image");
-  image.src = src;
-  image.alt = alt;
-  put("karmapp-caption", caption);
+// Each case has its own shareable URL, including links from the original portfolio.
+const projects = buttons(".work");
+const filters = buttons("[data-filter]");
+const cases = buttons(".case");
+const homeTitle = document.title;
+
+filters.forEach(button => button.addEventListener("click", () => {
+  selectButton(filters, button);
+  const category = button.dataset.filter;
+  projects.forEach(project => {
+    project.hidden = category !== "all" && category !== project.dataset.type;
+  });
 }));
 
-// The following galleries switch screenshots captured from the original project interfaces.
-const bpShots = {
-  recharge: ["Karmabp 实际充值组件", "选择预设充值金额，或输入自定义金额。"],
-  select: ["Karmabp 实际机厅选择组件", "选择目标机厅，查看对应的币价。"],
-  amount: ["Karmabp 实际选币数量组件", "根据余额与币价选择所需币数。"],
-  confirm: ["Karmabp 实际订单确认组件", "确认机厅、币价、数量和金额等订单信息。"],
-  queue: ["Karmabp 实际出币排队组件", "显示取币队列位置、预计等待时间和退出入口。"]
-};
-const bpButtons = buttons("[data-bp-shot]");
-bpButtons.forEach(button => button.addEventListener("click", () => {
-  selectButton(bpButtons, button);
-  const key = button.dataset.bpShot;
-  const src = "assets/karmabp-" + key + ".webp";
-  const [alt, caption] = bpShots[key];
-  const image = byId("bp-image");
-  image.src = src;
-  image.alt = alt;
-  byId("bp-full").href = src;
-  byId("bp-full").setAttribute("aria-label", "打开" + alt);
-  byId("bp-detail").href = src;
-  put("bp-caption", caption);
+function showRoute() {
+  const route = location.hash.slice(1);
+  const current = cases.find(article => article.id === route);
+  const isDetail = Boolean(current);
+  document.querySelector("dialog[open]")?.close();
+  byId("overview").hidden = isDetail;
+  byId("case-view").hidden = !isDetail;
+  cases.forEach(article => { article.hidden = article !== current; });
+  if (current) {
+    const title = current.querySelector("h1");
+    document.title = title.textContent + " · 吴信源";
+    const next = cases[(cases.indexOf(current) + 1) % cases.length];
+    byId("next-case").href = "#" + next.id;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    title.focus({ preventScroll: true });
+    return;
+  }
+  document.title = homeTitle;
+  const section = ["projects", "engineering"].includes(route) ? byId(route) : byId("top");
+  section.scrollIntoView({ behavior: "instant" });
+}
+
+showRoute();
+document.documentElement.classList.add("ready");
+window.addEventListener("hashchange", showRoute);
+
+// Product screenshots and full-size preview
+const galleries = [
+  {
+    attribute: "data-gallery",
+    id: "karmapp",
+    shots: {
+      analysis: ["karmapp-analysis", "能力分析雷达图", "雷达图对比了不同技巧的表现，帮助玩家找到短板。"],
+      recommend: ["karmapp-recommend", "练习推荐页面", "根据目标成绩与当前表现，获取练习曲目建议。"],
+      home: ["karmapp-home", "Karmapp 启动界面", "Karmapp 已上线版本的启动界面。"]
+    }
+  },
+  {
+    attribute: "data-bp-shot",
+    id: "bp",
+    shots: {
+      recharge: ["karmabp-recharge", "充值界面", "选择预设充值金额，或输入自定义金额。"],
+      select: ["karmabp-select", "机厅选择界面", "选择目标机厅，查看对应的币价。"],
+      amount: ["karmabp-amount", "选币数量界面", "根据余额与币价选择所需币数。"],
+      confirm: ["karmabp-confirm", "订单确认界面", "确认机厅、币价、数量和金额等订单信息。"],
+      queue: ["karmabp-queue", "出币排队界面", "查看取币队列位置和预计等待时间，或退出队列。"]
+    }
+  },
+  {
+    attribute: "data-review-shot",
+    id: "review",
+    shots: {
+      review: ["handreview-actual-review", "手元复盘工作台同步回放与人工标记", "原片与谱面同步到第 60 帧，核对候选音符的局部光效。"],
+      calibration: ["handreview-calibration", "八点校准界面", "标记八个判定点，让谱面的位置对应到原片中的击打区域。"]
+    }
+  }
+];
+
+for (const { attribute, id, shots } of galleries) {
+  const group = buttons("[" + attribute + "]");
+  const image = byId(id + "-image");
+  group.forEach(button => button.addEventListener("click", () => {
+    const [file, alt, caption] = shots[button.getAttribute(attribute)];
+    selectButton(group, button);
+    image.src = "assets/" + file + ".webp";
+    image.alt = alt;
+    image.closest("a").href = image.src;
+    put(id + "-caption", caption);
+  }));
+}
+
+const viewer = byId("viewer");
+buttons(".capture").forEach(link => link.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
+  event.preventDefault();
+  const image = viewer.querySelector("img");
+  image.alt = link.querySelector("img").alt;
+  image.src = link.href;
+  viewer.querySelector(".original").href = link.href;
+  viewer.showModal();
 }));
 
-const reviewShots = {
-  review: ["assets/handreview-actual-review.webp", "实际手元复盘工作台的同步回放和人工标记", "原片与 Canvas 谱面同步至 f60，人工标记该帧后读取候选音符的局部光效。"],
-  calibration: ["assets/handreview-calibration.webp", "实际手元复盘工具的八点校准界面", "标记八个判定点，确认透视校正及谱面和原片时间轴的对应。"]
-};
-const reviewButtons = buttons("[data-review-shot]");
-reviewButtons.forEach(button => button.addEventListener("click", () => {
-  selectButton(reviewButtons, button);
-  const [src, alt, caption] = reviewShots[button.dataset.reviewShot];
-  const image = byId("review-image");
-  image.src = src;
-  image.alt = alt;
-  byId("review-full").href = src;
-  byId("review-detail").href = src;
-  put("review-caption", caption);
+// One player for the homepage and both recorded case studies.
+const reel = byId("reel");
+const videoTabs = buttons("[data-video]");
+const clips = buttons(".clip");
+
+function playClip(id) {
+  if (!reel.open) reel.showModal();
+  selectButton(videoTabs, videoTabs.find(tab => tab.dataset.video === id));
+  for (const clip of clips) {
+    const video = clip.querySelector("video");
+    clip.hidden = clip.id !== "clip-" + id;
+    if (clip.hidden) {
+      video.pause();
+    } else {
+      video.currentTime = 0;
+      // Native controls remain available if the browser requires another tap.
+      video.play().catch(() => {});
+    }
+  }
+}
+
+buttons("[data-clip]").forEach(link => link.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || !reel.showModal) return;
+  event.preventDefault();
+  playClip(link.dataset.clip);
 }));
+videoTabs.forEach(tab => tab.addEventListener("click", () => playClip(tab.dataset.video)));
+reel.addEventListener("close", () => {
+  reel.querySelectorAll("video").forEach(video => video.pause());
+});
+document.querySelectorAll("dialog").forEach(dialog => {
+  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+});
 
 // WeChat service: sample request and response, with illustrative crowd counts.
 let chatMode = "coin";
@@ -77,13 +154,13 @@ function bubble(message, kind) {
 }
 function renderChat() {
   const chat = byId("chat-demo");
-  chat.replaceChildren(bubble("机厅群内取币与咨询服务", "bot"));
+  chat.replaceChildren(bubble("想取币或查询到店人数？在群里发消息就可以。", "bot"));
   if (sent) {
     if (chatMode === "coin") {
-      chat.append(bubble("今天怎么取币？", "user"), bubble("可以在群内发起取币咨询，按取币流程完成后到机厅取币。", "bot"));
+      chat.append(bubble("想取 50 枚币，怎么操作？", "user"), bubble("请选择取币的机厅。确认机厅和数量后，按群内提示到店取币。", "bot"));
     } else {
       chat.append(bubble("哪个时段人少一点？", "user"));
-      const answer = bubble("示例打卡人数（供排队判断）", "bot");
+      const answer = bubble("下午两点打卡人数最少。", "bot");
       const bars = document.createElement("div");
       bars.className = "mini-bars";
       ["14:00","16:00","18:00"].forEach((hour,index) => {
@@ -130,7 +207,7 @@ function renderReceipt() {
   const sample = receipts[receiptIndex];
   const paper = byId("receipt-paper");
   paper.replaceChildren();
-  const title = document.createElement("h5");
+  const title = document.createElement("h3");
   title.textContent = sample.title + "（示例）";
   paper.append(title);
   function line(label,value,css="line"){
@@ -150,7 +227,7 @@ function renderReceipt() {
   put("receipt-amount", isProcessed ? yuan(sample.amount) : "—");
   put("receipt-total", yuan([...processed].reduce((sum,index)=>sum+receipts[index].amount,0)));
   byId("receipt-run").disabled = isProcessed;
-  put("receipt-message", isProcessed ? "当前样张已计入汇总。同一张样张不会重复计数。" : "样张与识别结果为演示数据，展示分类、OCR 提取和汇总的流程。");
+  put("receipt-message", isProcessed ? "这张票据已计入汇总，可以切换到下一张。" : "切换样张并点击“识别并汇总”，查看分类结果和累计金额。");
 }
 byId("receipt-next").addEventListener("click", () => { receiptIndex=(receiptIndex+1)%receipts.length; renderReceipt(); });
 byId("receipt-run").addEventListener("click", () => { processed.add(receiptIndex); renderReceipt(); });
