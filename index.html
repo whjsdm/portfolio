@@ -903,16 +903,16 @@ dialog.closing { pointer-events: none; }
             <button type="button" class="button primary small" data-chromai-next="play">看这首歌的生成结果<span class="arrow" aria-hidden="true"></span></button>
           </div>
           <div data-chromai-panel="play" hidden>
-            <p>点亮的位置就是要操作的按键。两处同时亮起，表示这一拍需要同时做两个动作。</p>
+            <p>粉色提示当前点击，黄色提示持续长按。蓝色光点表示从起点滑向终点，空心圆标出目标键。</p>
             <div class="chromai-player">
               <canvas id="chromai-board" width="640" height="440" aria-label="生成片段的八键动作示意"></canvas>
               <div class="chromai-transport">
                 <button type="button" class="button small" id="chromai-play">播放片段</button>
-                <input type="range" id="chromai-position" min="9" max="16.5" step=".01" value="9" aria-label="谱面片段播放位置">
+                <input type="range" id="chromai-position" min="9" max="16.5" step=".001" value="9" aria-label="谱面片段播放位置">
                 <output id="chromai-time" for="chromai-position">9.00 秒</output>
               </div>
             </div>
-            <p class="source-note">按真实生成结果绘制的动作示意，截取 9.0–16.5 秒。可拖动进度条，无音乐。</p>
+            <p class="source-note">取自实际生成谱面的 9.0–16.5 秒。滑线示意起终键，可拖动进度条查看，无音乐。</p>
             <button type="button" class="button small" data-chromai-next="review">看谱师怎么检查这一段<span class="arrow" aria-hidden="true"></span></button>
           </div>
           <div data-chromai-panel="review" hidden>
@@ -1597,16 +1597,32 @@ function boardLabel(text, x, y, font, color) {
   phraseBoard.fillText(text, x, y);
 }
 
+function phraseActionsAt(time, notes = phrase) {
+  // A tap lights only for the most recent onset. Notes sharing that exact
+  // onset still light together, while holds and slides have their own end time.
+  const last = notes.findLast(note => note.time <= time);
+  const onsets = last && time - last.time < .2 ? notes.filter(note => note.time === last.time) : [];
+  const sustained = notes.filter(note => note.time <= time && time < note.end);
+  return {
+    taps: onsets.filter(note => note.kind === "tap"),
+    holds: sustained.filter(note => note.kind === "hold"),
+    slides: sustained.filter(note => note.kind === "slide"),
+    starts: onsets.filter(note => note.kind === "slide")
+  };
+}
+
 function drawPhrase() {
   if (!phraseBoard) return;
   const board = phraseBoard;
   board.clearRect(0, 0, 640, 440);
   shapeCircle(320, 218, 109, "#19263f");
-  const active = phrase.filter(note => note.time <= phraseTime && phraseTime < (note.end || note.time + .2));
-  active.filter(note => note.kind === "slide").forEach(note => {
+  const { taps, holds, slides, starts } = phraseActionsAt(phraseTime);
+  const destinations = new Set(slides.map(note => note.destination));
+  const hits = new Map([...starts, ...holds, ...taps].map(note => [note.key, noteColors[note.kind]]));
+  const movingPoints = [];
+  slides.forEach(note => {
     const head = pads[note.key - 1];
     const end = pads[note.destination - 1];
-    const progress = Math.max(0, (phraseTime - note.trace) / (note.end - note.trace));
     board.strokeStyle = noteColors.slide;
     board.lineWidth = 4;
     board.setLineDash([6, 8]);
@@ -1615,21 +1631,35 @@ function drawPhrase() {
     board.lineTo(end.x, end.y);
     board.stroke();
     board.setLineDash([]);
-    shapeCircle(head.x + (end.x - head.x) * progress, head.y + (end.y - head.y) * progress, 9, noteColors.slide);
+    if (phraseTime >= note.trace) {
+      const progress = (phraseTime - note.trace) / (note.end - note.trace);
+      movingPoints.push({ x: head.x + (end.x - head.x) * progress, y: head.y + (end.y - head.y) * progress });
+    }
   });
   pads.forEach(({ x, y }, index) => {
     const key = index + 1;
-    const hit = active.find(note => note.key === key || note.destination === key);
-    shapeCircle(x, y, 27, hit ? noteColors[hit.kind] : "#26354f");
-    boardLabel(key, x, y + 1, "bold 22px Arial", hit ? "#141e31" : "#d6def2");
+    const color = hits.get(key);
+    shapeCircle(x, y, 27, color || "#26354f");
+    if (destinations.has(key)) {
+      board.strokeStyle = noteColors.slide;
+      board.lineWidth = 2.5;
+      board.stroke();
+    }
+    boardLabel(key, x, y + 1, "bold 22px Arial", color ? "#141e31" : "#d6def2");
   });
-  const slide = active.find(note => note.kind === "slide");
-  const hold = active.find(note => note.kind === "hold");
-  const tap = active.find(note => note.kind === "tap");
-  const action = slide ? "从 " + slide.key + " 滑到 " + slide.destination + " 号键" : tap ? "点击 " + tap.key + " 号键" : hold ? "长按 " + hold.key + " 号键" : "八个按键位置";
-  boardLabel(action, 320, 210, '600 26px "Microsoft YaHei", sans-serif', "#f2f5fd");
-  if (slide && hold) boardLabel("同时长按 " + hold.key + " 号键", 320, 246, '20px "Microsoft YaHei", sans-serif', noteColors.hold);
-  else if (!active.length) boardLabel("亮起时操作", 320, 247, '20px "Microsoft YaHei", sans-serif', "#abb8d4");
+  movingPoints.forEach(({ x, y }) => shapeCircle(x, y, 6, noteColors.slide));
+  const lines = [];
+  if (taps.length) lines.push({ text: (taps.length > 1 ? "同时点 " : "点击 ") + taps.map(note => note.key).join("、") + " 号键", color: noteColors.tap });
+  slides.forEach(note => {
+    const text = phraseTime < note.trace ? "在 " + note.key + " 号键起手" : "从 " + note.key + " 滑向 " + note.destination + " 号键";
+    lines.push({ text, color: noteColors.slide });
+  });
+  if (holds.length) lines.push({ text: "长按 " + holds.map(note => note.key).join("、") + " 号键", color: noteColors.hold });
+  if (!lines.length) lines.push({ text: "等待下一次按键", color: "#d6def2" });
+  lines.forEach(({ text, color }, index) => {
+    const y = 218 + (index - (lines.length - 1) / 2) * 34;
+    boardLabel(text, 320, y, '600 23px "Microsoft YaHei", sans-serif', color);
+  });
   [
     ["点击", 205, noteColors.tap], ["长按", 320, noteColors.hold], ["滑动", 435, noteColors.slide]
   ].forEach(([label, x, color]) => {
