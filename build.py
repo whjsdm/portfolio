@@ -37,7 +37,10 @@ def compact(source, folder):
         # Keep text and the demo QR patterns crisp.
         if source.stem.startswith('wechat-'):
             return source.read_bytes()
-        width = 960 if source.stem.startswith(('handreview', 'chromai')) else 390
+        if source.stem == 'amd-rocm-award':
+            width = 600
+        else:
+            width = 960 if source.stem.startswith(('handreview', 'chromai', 'amd-')) else 390
         small = convert(source, target, '-vf', f'scale={width}:-1:flags=lanczos',
                         '-frames:v', '1', '-c:v', 'libwebp', '-quality', '78')
         return min(small, source.read_bytes(), key=len)
