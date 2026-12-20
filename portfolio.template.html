@@ -300,16 +300,14 @@
             <button type="button" class="button primary small" data-chromai-next="play">看这首歌的生成结果<span class="arrow" aria-hidden="true"></span></button>
           </div>
           <div data-chromai-panel="play" hidden>
-            <p>粉色提示当前点击，黄色提示持续长按。蓝色光点表示从起点滑向终点，空心圆标出目标键。</p>
-            <div class="chromai-player">
-              <canvas id="chromai-board" width="640" height="440" aria-label="生成片段的八键动作示意"></canvas>
-              <div class="chromai-transport">
-                <button type="button" class="button small" id="chromai-play">播放片段</button>
-                <input type="range" id="chromai-position" min="9" max="16.5" step=".001" value="9" aria-label="谱面片段播放位置">
-                <output id="chromai-time" for="chromai-position">9.00 秒</output>
-              </div>
+            <p>看音符向外移动，到白色判定圈时击打。黄色长条要按住，蓝色箭头提示手要沿什么方向滑。</p>
+            <div class="chromai-player chart-play">
+              <a href="assets/chromai-native-preview.mp4" data-inline="chromai">
+                <img src="assets/chromai-native-preview.webp" alt="ChroMAI 生成谱面在原预览播放器中的长按和绕圈滑键" width="640" height="640">
+                <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
+              </a>
             </div>
-            <p class="source-note">取自实际生成谱面的 9.0–16.5 秒。滑线示意起终键，可拖动进度条查看，无音乐。</p>
+            <p class="source-note">《Lemye》13 级生成谱面，在 ChroMAI 内置的 MiaView Web 中录制。支持半速、暂停和拖动进度条。片段为静音。</p>
             <button type="button" class="button small" data-chromai-next="review">看谱师怎么检查这一段<span class="arrow" aria-hidden="true"></span></button>
           </div>
           <div data-chromai-panel="review" hidden>
@@ -448,7 +446,6 @@
   </div>
   <img alt="">
 </dialog>
-<script type="application/json" id="chromai-phrase"><!-- chromai-phrase --></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -409,6 +409,7 @@ function inlineClip(link) {
 let inlineLink;
 let waitingInline = false;
 let inlineTimer;
+let inlineCue = null;
 
 function stopInline() {
   if (!inlineLink) return;
@@ -453,24 +454,27 @@ function startInline(original = false) {
   inlineTimer = setTimeout(() => {
     if (inlineVideo.readyState < 2) put("inline-status", "加载较慢，点击重试");
   }, 6500);
+  const cue = inlineCue;
+  inlineVideo.preload = cue === null ? "none" : "auto";
   if (inlineVideo.getAttribute("src") !== url || inlineVideo.error) inlineVideo.src = url;
-  inlineVideo.currentTime = 0;
+  inlineVideo.currentTime = cue ?? 0;
   inlineVideo.playbackRate = 1;
   inlineSpeed.setAttribute("aria-pressed", "false");
   put("inline-speed", "半速");
   updateInlineTime();
-  resumeInline();
+  updateInlineButton();
+  if (cue === null) resumeInline();
+  else if (!inlineVideo.seeking && inlineVideo.readyState >= 2) finishInlineCue();
 }
 function toggleInline() {
   if (waitingInline || inlineVideo.error || !inlineVideo.src || inlineVideo.readyState < 2) startInline();
   else if (inlineVideo.paused) resumeInline();
   else inlineVideo.pause();
 }
-buttons("[data-inline]").forEach(link => link.addEventListener("click", event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
+function activateInline(link, cue = null) {
   stopInline();
   inlineLink = link;
+  inlineCue = cue;
   const poster = link.querySelector("img");
   inlineVideo.poster = poster.src;
   inlineVideo.setAttribute("aria-label", poster.alt);
@@ -479,7 +483,21 @@ buttons("[data-inline]").forEach(link => link.addEventListener("click", event =>
   inlinePlayer.hidden = false;
   inlineToggle.focus({ preventScroll: true });
   startInline();
+}
+buttons("[data-inline]").forEach(link => link.addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  activateInline(link);
 }));
+function finishInlineCue() {
+  if (!inlineLink || inlineCue === null) return;
+  clearTimeout(inlineTimer);
+  put("inline-status", "");
+}
+inlineVideo.addEventListener("seeked", finishInlineCue);
+inlineVideo.addEventListener("loadeddata", () => {
+  if (!inlineVideo.seeking) finishInlineCue();
+});
 inlineVideo.addEventListener("playing", () => {
   if (!inlineLink) { inlineVideo.pause(); return; }
   clearTimeout(inlineTimer);
@@ -508,152 +526,24 @@ inlineSpeed.addEventListener("click", () => {
   if (inlineVideo.paused && inlineVideo.src) resumeInline();
 });
 
-// Replay a short excerpt from the saved Composer v2 result as a simple pad diagram.
-const phraseData = byId("chromai-phrase").textContent.trim();
-const phrase = phraseData.startsWith("[") ? JSON.parse(phraseData) : [];
 const composerTabs = buttons("[data-chromai-step]");
 const composerPanels = buttons("[data-chromai-panel]");
-const phraseBoard = byId("chromai-board").getContext("2d");
-const phrasePosition = byId("chromai-position");
-const phrasePlay = byId("chromai-play");
-const phraseStart = Number(phrasePosition.min);
-const phraseEnd = Number(phrasePosition.max);
-const pads = Array.from({ length: 8 }, (_, index) => {
-  const angle = -Math.PI * 3 / 8 + index * Math.PI / 4;
-  return { x: 320 + 137 * Math.cos(angle), y: 218 + 137 * Math.sin(angle) };
-});
-const noteColors = { tap: "#efa5b7", hold: "#f4cb72", slide: "#93baff" };
-let phraseTime = phraseStart;
-let phraseFrame = 0;
-let phraseOrigin;
+const composerStage = document.querySelector(".chromai-stage");
+const composerPreview = composerStage.querySelector('[data-inline="chromai"]');
+const composerClipStart = 8.6;
 
-function shapeCircle(x, y, radius, color) {
-  phraseBoard.beginPath();
-  phraseBoard.arc(x, y, radius, 0, Math.PI * 2);
-  phraseBoard.fillStyle = color;
-  phraseBoard.fill();
-}
-
-function boardLabel(text, x, y, font, color) {
-  phraseBoard.fillStyle = color;
-  phraseBoard.font = font;
-  phraseBoard.textAlign = "center";
-  phraseBoard.textBaseline = "middle";
-  phraseBoard.fillText(text, x, y);
-}
-
-function phraseActionsAt(time, notes = phrase) {
-  // A tap lights only for the most recent onset. Notes sharing that exact
-  // onset still light together, while holds and slides have their own end time.
-  const last = notes.findLast(note => note.time <= time);
-  const onsets = last && time - last.time < .2 ? notes.filter(note => note.time === last.time) : [];
-  const sustained = notes.filter(note => note.time <= time && time < note.end);
-  return {
-    taps: onsets.filter(note => note.kind === "tap"),
-    holds: sustained.filter(note => note.kind === "hold"),
-    slides: sustained.filter(note => note.kind === "slide"),
-    starts: onsets.filter(note => note.kind === "slide")
-  };
-}
-
-function drawPhrase() {
-  if (!phraseBoard) return;
-  const board = phraseBoard;
-  board.clearRect(0, 0, 640, 440);
-  shapeCircle(320, 218, 109, "#19263f");
-  const { taps, holds, slides, starts } = phraseActionsAt(phraseTime);
-  const destinations = new Set(slides.map(note => note.destination));
-  const hits = new Map([...starts, ...holds, ...taps].map(note => [note.key, noteColors[note.kind]]));
-  const movingPoints = [];
-  slides.forEach(note => {
-    const head = pads[note.key - 1];
-    const end = pads[note.destination - 1];
-    board.strokeStyle = noteColors.slide;
-    board.lineWidth = 4;
-    board.setLineDash([6, 8]);
-    board.beginPath();
-    board.moveTo(head.x, head.y);
-    board.lineTo(end.x, end.y);
-    board.stroke();
-    board.setLineDash([]);
-    if (phraseTime >= note.trace) {
-      const progress = (phraseTime - note.trace) / (note.end - note.trace);
-      movingPoints.push({ x: head.x + (end.x - head.x) * progress, y: head.y + (end.y - head.y) * progress });
-    }
-  });
-  pads.forEach(({ x, y }, index) => {
-    const key = index + 1;
-    const color = hits.get(key);
-    shapeCircle(x, y, 27, color || "#26354f");
-    if (destinations.has(key)) {
-      board.strokeStyle = noteColors.slide;
-      board.lineWidth = 2.5;
-      board.stroke();
-    }
-    boardLabel(key, x, y + 1, "bold 22px Arial", color ? "#141e31" : "#d6def2");
-  });
-  movingPoints.forEach(({ x, y }) => shapeCircle(x, y, 6, noteColors.slide));
-  const lines = [];
-  if (taps.length) lines.push({ text: (taps.length > 1 ? "同时点 " : "点击 ") + taps.map(note => note.key).join("、") + " 号键", color: noteColors.tap });
-  slides.forEach(note => {
-    const text = phraseTime < note.trace ? "在 " + note.key + " 号键起手" : "从 " + note.key + " 滑向 " + note.destination + " 号键";
-    lines.push({ text, color: noteColors.slide });
-  });
-  if (holds.length) lines.push({ text: "长按 " + holds.map(note => note.key).join("、") + " 号键", color: noteColors.hold });
-  if (!lines.length) lines.push({ text: "等待下一次按键", color: "#d6def2" });
-  lines.forEach(({ text, color }, index) => {
-    const y = 218 + (index - (lines.length - 1) / 2) * 34;
-    boardLabel(text, 320, y, '600 23px "Microsoft YaHei", sans-serif', color);
-  });
-  [
-    ["点击", 205, noteColors.tap], ["长按", 320, noteColors.hold], ["滑动", 435, noteColors.slide]
-  ].forEach(([label, x, color]) => {
-    shapeCircle(x - 31, 408, 6, color);
-    boardLabel(label, x + 4, 409, '18px "Microsoft YaHei", sans-serif', "#d6def2");
-  });
-}
-
-function seekPhrase(time) {
-  phraseTime = time;
-  phrasePosition.value = time;
-  put("chromai-time", time.toFixed(2) + " 秒");
-  drawPhrase();
-}
-function pausePhrase() {
-  cancelAnimationFrame(phraseFrame);
-  phraseFrame = 0;
-  phraseOrigin = undefined;
-  phrasePlay.textContent = phraseTime >= phraseEnd ? "重播片段" : "播放片段";
-}
-function advancePhrase(now) {
-  if (phraseOrigin === undefined) phraseOrigin = now - (phraseTime - phraseStart) * 1000;
-  seekPhrase(Math.min(phraseEnd, phraseStart + (now - phraseOrigin) / 1000));
-  if (phraseTime >= phraseEnd) pausePhrase();
-  else phraseFrame = requestAnimationFrame(advancePhrase);
-}
-phrasePlay.addEventListener("click", () => {
-  if (phraseFrame) return pausePhrase();
-  if (phraseTime >= phraseEnd) seekPhrase(phraseStart);
-  phrasePlay.textContent = "暂停";
-  phraseFrame = requestAnimationFrame(advancePhrase);
-});
-phrasePosition.addEventListener("input", () => {
-  phraseOrigin = undefined;
-  seekPhrase(phrasePosition.valueAsNumber);
-});
-
-function selectComposerStep(step) {
+function selectComposerStep(step, cue = null) {
   const previous = composerTabs.findIndex(tab => tab.getAttribute("aria-pressed") === "true");
   const index = composerTabs.findIndex(tab => tab.dataset.chromaiStep === step);
   if (index === previous) return;
-  pausePhrase();
+  stopInline();
   selectButton(composerTabs, composerTabs[index]);
   // Keep each panel's existing capture link and its shared zoom behavior.
   // Focus the associated tab before hiding a panel containing the action button.
   composerTabs[index].focus({ preventScroll: true });
-  switchPanel(document.querySelector(".chromai-stage"), Math.sign(index - previous), () => {
+  switchPanel(composerStage, Math.sign(index - previous), () => {
     composerPanels.forEach(panel => { panel.hidden = panel.dataset.chromaiPanel !== step; });
-    if (step === "play") drawPhrase();
+    if (cue !== null) activateInline(composerPreview, cue);
   });
 }
 composerTabs.forEach(tab => tab.addEventListener("click", () => selectComposerStep(tab.dataset.chromaiStep)));
@@ -661,11 +551,8 @@ buttons("[data-chromai-next]").forEach(button => button.addEventListener("click"
   selectComposerStep(button.dataset.chromaiNext);
 }));
 buttons("[data-phrase-time]").forEach(button => button.addEventListener("click", () => {
-  seekPhrase(Number(button.dataset.phraseTime) + .001);
-  selectComposerStep("play");
+  selectComposerStep("play", Number(button.dataset.phraseTime) - composerClipStart);
 }));
-window.addEventListener("hashchange", pausePhrase);
-drawPhrase();
 
 showRoute();
 document.documentElement.classList.add("ready");
