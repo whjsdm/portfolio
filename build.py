@@ -20,6 +20,7 @@ CLIPS = {
     'canvas': ('karmapp-canvas', 376, 25, 28),
     'bp': ('karmabp-interface', 344, 15, 26),
     'review': ('handreview-interface', 832, 14, 27),
+    'rhythm': ('karmapp-rhythm', 800, 24, 25),
 }
 
 
@@ -61,6 +62,8 @@ def markup():
     html = re.sub(r'<img [^>]*src="assets/([\w-]+)\.webp"[^>]*>', prepare_image, html)
     html = re.sub(r'poster="assets/([\w-]+)\.webp"', r'data-cover="\1"', html)
     html = re.sub(r'src="(assets/[\w-]+\.mp4)"', r'data-original="\1"', html)
+    phrase = (ASSETS / 'chromai-phrase.json').read_text(encoding='utf-8').strip()
+    html = html.replace('<!-- chromai-phrase -->', phrase.replace('<', '\\u003c'))
     html = html.replace('<script src="app.js"></script>', '<script>\n' + js + '\n</script>\n<!-- media -->')
     # First the hero, then the project covers and remaining gallery images.
     shots = list(dict.fromkeys(re.findall(r'data-shot="([\w-]+)"', html)))

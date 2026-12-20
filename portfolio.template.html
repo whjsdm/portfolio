@@ -64,7 +64,7 @@
       <div class="work-grid">
         <a class="work" data-type="product" href="#karmapp">
           <div class="cover scores">
-            <div class="cover-head"><h3>Karmapp</h3><span>谱面预览与搜索 · 能力分析 · B50 查分</span></div>
+            <div class="cover-head"><h3>Karmapp</h3><span>看成绩、选曲、拆解难点</span></div>
             <div class="cover-art phones" aria-hidden="true">
               <span class="device"><img src="assets/karmapp-search.webp" alt="" width="690" height="1496"></span>
               <span class="device"><img src="assets/karmapp-analysis.webp" alt="" width="690" height="1496"></span>
@@ -94,8 +94,8 @@
         </a>
         <a class="work" data-type="ai" href="#chromai">
           <div class="cover charts">
-            <div class="cover-head"><h3>ChroMAI</h3><span>音乐游戏谱面生成模型</span></div>
-            <div class="cover-art desktop-shot" aria-hidden="true"><img src="assets/chromai-generated-preview.webp" alt="" loading="lazy" width="1159" height="701"></div>
+            <div class="cover-head"><h3>ChroMAI</h3><span>导入一首歌，生成一份可试玩的音游谱面</span></div>
+            <div class="cover-art desktop-shot" aria-hidden="true"><img src="assets/chromai-timeline.webp" alt="" loading="lazy" width="1158" height="468"></div>
             <span class="open"><span class="arrow northeast"></span></span>
           </div>
           <div class="work-meta"><strong>团队项目 · 序列建模</strong><span>研究生成谱面中连续击打的动作衔接。</span></div>
@@ -149,23 +149,37 @@
       <div class="case-copy">
         <p class="eyebrow">独立开发 · 已上线<span class="slash">/</span>2026.06 — 至今</p>
         <h1 id="karmapp-title" tabindex="-1">Karmapp</h1>
-        <p class="lead">还没到机厅，也能先把难点练明白。</p>
-        <p>谱面记录了一首歌里何时按键、往哪里滑动。我独立开发了 Karmapp，让玩家用手机选歌、预习动作，再根据成绩安排练习。</p>
+        <p class="lead">打完一轮，知道下一首该练什么。</p>
+        <p>舞萌 DX 玩家可以在手机上查成绩、找弱项、选练习曲，再把看不懂的动作放慢反复练。谱面就是每首歌的动作说明，告诉玩家什么时候按键、往哪里滑。</p>
         <dl class="facts">
-          <div><dt>谱面预览</dt><dd>我用 Canvas 按节拍绘制音符，按时间索引加载当前片段。遇到双手交叉的难点，玩家可以随时拖回去，放慢速度反复看。</dd></div>
-          <div><dt>谱面搜索</dt><dd>只记得歌曲别名也能搜到。还可以按曲速、难度和类型筛选，找出适合当前水平的曲目。</dd></div>
-          <div><dt>能力分析</dt><dd>我把历史成绩按技巧拆开，用雷达图对比连续按键、大幅移动和双手协调等表现，帮助玩家决定下一次重点练什么。</dd></div>
-          <div><dt>B50 成绩查询</dt><dd>把计入个人总评的 50 条成绩按新旧曲目分组，列出每首歌的完成度和贡献分，让玩家看懂总分是怎么来的。</dd></div>
+          <div><dt>看懂成绩</dt><dd>在 B50 查分里看哪 50 条成绩计入总分，再从全曲成绩和能力雷达图里找出没练熟的动作。</dd></div>
+          <div><dt>挑一首来练</dt><dd>按歌名、别名或曲速搜索，也可以设一个目标分数，看练哪首歌可能最有帮助。</dd></div>
+          <div><dt>拆开难点</dt><dd>我用 Canvas 绘制音符和滑动轨迹。玩家可以调速、拖动、循环某一段，用彩印节奏条核对每次按键的时机。</dd></div>
+          <div><dt>补充标签</dt><dd>让有资格的玩家给谱面标注技巧类型，补充能力分析需要的谱面数据。</dd></div>
         </dl>
         <p class="stack">Python / FastAPI / PostgreSQL / React / TypeScript / Canvas 2D</p>
         <a class="button primary" href="https://www.karmapp666.com" target="_blank" rel="noopener noreferrer">打开 Karmapp <span class="arrow northeast" aria-hidden="true"></span></a>
       </div>
       <section class="demo" aria-label="Karmapp 功能演示">
-        <div class="seg" role="group" aria-label="切换 Karmapp 功能">
-          <button type="button" data-gallery="canvas" aria-pressed="true">谱面预览</button>
-          <button type="button" data-gallery="search" aria-pressed="false">谱面搜索</button>
-          <button type="button" data-gallery="analysis" aria-pressed="false">能力分析</button>
-          <button type="button" data-gallery="b50" aria-pressed="false">B50 查分</button>
+        <div class="feature-nav">
+          <div class="seg" role="group" aria-label="看懂成绩">
+            <span>看懂成绩</span>
+            <button type="button" data-gallery="b50" aria-pressed="false">B50 查分</button>
+            <button type="button" data-gallery="records" aria-pressed="false">成绩查询</button>
+            <button type="button" data-gallery="analysis" aria-pressed="false">能力分析</button>
+          </div>
+          <div class="seg" role="group" aria-label="找练习曲">
+            <span>找练习曲</span>
+            <button type="button" data-gallery="search" aria-pressed="false">谱面搜索</button>
+            <button type="button" data-gallery="detail" aria-pressed="false">难度校准</button>
+            <button type="button" data-gallery="recommend" aria-pressed="false">推分推荐</button>
+          </div>
+          <div class="seg" role="group" aria-label="拆解难点与共建">
+            <span>看谱练习</span>
+            <button type="button" data-gallery="canvas" aria-pressed="true">谱面预览</button>
+            <button type="button" data-gallery="rhythm" aria-pressed="false">彩印节奏</button>
+            <button type="button" data-gallery="annotation" aria-pressed="false">谱面标注</button>
+          </div>
         </div>
         <div class="feature-stage">
           <div class="chart-play">
@@ -174,12 +188,28 @@
               <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放谱面实录<small>00:09</small></span>
             </a>
           </div>
+          <div class="rhythm-play chart-play" hidden>
+            <a href="assets/karmapp-rhythm.mp4" data-inline="rhythm">
+              <img src="assets/karmapp-rhythm.webp" alt="Karmapp 彩印节奏条的动态节拍提示" width="1000" height="142">
+              <span class="clip-label"><span class="play-icon" aria-hidden="true"></span>播放节奏条实录<small>00:09</small></span>
+            </a>
+          </div>
           <a class="capture portrait" href="assets/karmapp-search.webp" target="_blank" rel="noopener" hidden>
             <img id="karmapp-image" src="assets/karmapp-search.webp" alt="谱面搜索结果" width="690" height="1496">
             <span>放大查看 <span class="arrow northeast"></span></span>
           </a>
         </div>
         <p class="demo-note" aria-live="polite" id="karmapp-caption">先看青色箭头指向哪里，再看两条黄色轨迹如何交叉。播放时可以切换到半速，跟着画面练习。</p>
+      </section>
+      <section class="karmapp-toolbox" aria-labelledby="toolbox-title">
+        <div>
+          <h2 id="toolbox-title">工具箱</h2>
+          <p>临时想找附近机台、随机抽歌，或估算一首歌可以贡献多少总评分，都能从这里进入。</p>
+        </div>
+        <a class="capture portrait" href="assets/karmapp-toolbox.webp" target="_blank" rel="noopener">
+          <img src="assets/karmapp-toolbox.webp" alt="Karmapp 工具箱实际截图，包含机台查询、随机选歌和 Rating 计算器等工具" width="620" height="1344" loading="lazy">
+          <span>放大查看 <span class="arrow northeast"></span></span>
+        </a>
       </section>
     </article>
     <article class="case" id="karmabp" aria-labelledby="karmabp-title">
@@ -243,22 +273,57 @@
       <div class="case-copy">
         <p class="eyebrow">团队项目 · 模型研究<span class="slash">/</span>2026.11 — 至今</p>
         <h1 id="chromai-title" tabindex="-1">ChroMAI</h1>
-        <p class="lead">生成的谱面跟得上音乐，玩家的双手能跟上吗？</p>
-        <p>ChroMAI 根据音乐和目标难度生成音游谱面，供谱师预览、试玩和调整。我在团队里负责研究前后音符之间的关系。</p>
+        <p class="lead">给它一首歌，看看按键会怎么跟着音乐走。</p>
+        <p>ChroMAI 是给音游谱师用的写谱工具。导入歌曲、选好难度，系统会生成一份动作草稿，告诉玩家何时按键、长按多久、往哪里滑。谱师可以先试玩，再把需要调整的片段挑出来。</p>
         <dl class="facts">
-          <div><dt>体验问题</dt><dd>即使每个音符都踩在节拍上，前后两组按键的位置和间隔也会影响玩家能否顺畅地完成连续击打。</dd></div>
-          <div><dt>个人贡献</dt><dd>我负责 Transformer 谱面序列建模，研究如何通过自注意力利用前文的音符位置和时序，预测下一组按键配置。目标是改善模型生成谱面中按键动作衔接不顺的问题。</dd></div>
+          <div><dt>我研究的问题</dt><dd>一只手还在长按，另一只手滑完后马上要去按下一键，来得及吗？谱师可以来回播放这几秒，检查动作衔接是否顺手。</dd></div>
+          <div><dt>个人贡献</dt><dd>我负责 Transformer 谱面序列建模，研究怎样让模型参考前几拍的按键位置和间隔，再决定下一组动作。目标是让生成的谱面更容易连续击打。</dd></div>
         </dl>
         <p class="stack">Transformer / 自注意力 / 序列生成 / Simai</p>
         <a class="button primary" href="https://github.com/baiqieji233/ChroMAI" target="_blank" rel="noopener noreferrer">查看团队仓库 <span class="arrow northeast" aria-hidden="true"></span></a>
       </div>
-      <section class="demo" aria-label="ChroMAI 谱面生成结果">
-        <h2>谱面生成结果</h2>
-        <a class="capture wide" href="assets/chromai-generated-preview.webp" target="_blank" rel="noopener">
-          <img src="assets/chromai-generated-preview.webp" alt="ChroMAI WebUI 中的历史生成结果与音符时间轴" width="1159" height="701" loading="lazy">
-          <span>放大查看 <span class="arrow northeast"></span></span>
-        </a>
-        <p class="demo-note">在原项目 WebUI 中打开 Composer v2 的历史生成结果，按时间、拍位和按键位置审阅音符排列。</p>
+      <section class="demo chromai-demo" aria-labelledby="chromai-demo-title">
+        <h2 id="chromai-demo-title">用一首歌走完写谱流程</h2>
+        <div class="seg chromai-nav" role="group" aria-label="切换写谱流程">
+          <button type="button" data-chromai-step="import" aria-pressed="true">导入歌曲</button>
+          <button type="button" data-chromai-step="play" aria-pressed="false">看生成结果</button>
+          <button type="button" data-chromai-step="review" aria-pressed="false">复查难点</button>
+        </div>
+        <div class="chromai-stage">
+          <div data-chromai-panel="import">
+            <div class="chromai-song"><span class="song-note" aria-hidden="true">♪</span><div><strong>Lemye</strong><span>生成样例 · 难度 13</span></div></div>
+            <p>在 ChroMAI 导入音频，选择目标难度，再点击「生成谱面」。这份样例选的是 13 级。</p>
+            <a class="capture wide" href="assets/chromai-import.webp" target="_blank" rel="noopener">
+              <img src="assets/chromai-import.webp" alt="ChroMAI 实际工作台的导入音频和生成谱面入口" width="1016" height="496" loading="lazy">
+              <span>放大查看 <span class="arrow northeast"></span></span>
+            </a>
+            <button type="button" class="button primary small" data-chromai-next="play">看这首歌的生成结果<span class="arrow" aria-hidden="true"></span></button>
+          </div>
+          <div data-chromai-panel="play" hidden>
+            <p>点亮的位置就是要操作的按键。两处同时亮起，表示这一拍需要同时做两个动作。</p>
+            <div class="chromai-player">
+              <canvas id="chromai-board" width="640" height="440" aria-label="生成片段的八键动作示意"></canvas>
+              <div class="chromai-transport">
+                <button type="button" class="button small" id="chromai-play">播放片段</button>
+                <input type="range" id="chromai-position" min="9" max="16.5" step=".01" value="9" aria-label="谱面片段播放位置">
+                <output id="chromai-time" for="chromai-position">9.00 秒</output>
+              </div>
+            </div>
+            <p class="source-note">按真实生成结果绘制的动作示意，截取 9.0–16.5 秒。可拖动进度条，无音乐。</p>
+            <button type="button" class="button small" data-chromai-next="review">看谱师怎么检查这一段<span class="arrow" aria-hidden="true"></span></button>
+          </div>
+          <div data-chromai-panel="review" hidden>
+            <p>在原工作台放大时间轴、选中几秒反复试听。横向看间隔，纵向看是哪个键，就能定位需要实测的地方。</p>
+            <a class="capture wide" href="assets/chromai-timeline.webp" target="_blank" rel="noopener">
+              <img src="assets/chromai-timeline.webp" alt="原工作台的实际生成结果，蓝线代表滑动、金色横线是长按，右侧粉色圆点是连续点击" width="1158" height="468" loading="lazy">
+              <span>放大查看 <span class="arrow northeast"></span></span>
+            </a>
+            <div class="chromai-review-points">
+              <button type="button" data-phrase-time="9.933"><strong>约 10 秒 · 两个动作同时开始</strong><span>7 号键长按，另一只手从 2 号键滑向 3 号键。</span></button>
+              <button type="button" data-phrase-time="13.243"><strong>约 13 秒 · 接连换键</strong><span>从 4 号键开始，快速切到 6、5、6 号键，检查动作能不能接上。</span></button>
+            </div>
+          </div>
+        </div>
       </section>
     </article>
     <article class="case" id="wechat" aria-labelledby="wechat-title">
@@ -383,6 +448,7 @@
   </div>
   <img alt="">
 </dialog>
+<script type="application/json" id="chromai-phrase"><!-- chromai-phrase --></script>
 <script src="app.js"></script>
 </body>
 </html>

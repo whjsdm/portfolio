@@ -125,8 +125,13 @@ const galleries = [
     shots: {
       canvas: ["karmapp-canvas", "Canvas 谱面预览", byId("karmapp-caption").textContent],
       search: ["karmapp-search", "通过歌名、别名或曲速查找谱面", "忘了完整歌名，可以搜别名。想练快歌，可以按每分钟的节拍数（BPM）查找，再筛选难度。"],
+      detail: ["karmapp-chart-detail", "同一首歌的官方难度、拟合难度、技巧标签和平均达成率", "这首歌的官方难度是 14.8，Karmapp 根据玩家数据估计为 14.44。也可以一起看技巧标签和平均成绩，判断它是否适合今天练。"],
       analysis: ["karmapp-analysis", "不同按键技巧和协调能力的雷达图", "看橙色雷达图。这名玩家擅长连续扫过相邻按键，手要大幅移动时表现相对弱，下一步可以针对这类动作选曲。"],
-      b50: ["karmapp-b50", "B50 的总评、分组和单曲明细", "旧曲 35 条成绩贡献 10,998 分，新曲 15 条贡献 4,595 分，合计 15,593 分。下方每张卡片都列出了单曲贡献。"]
+      b50: ["karmapp-b50", "B50 的总评、分组和单曲明细", "旧曲 35 条成绩贡献 10,998 分，新曲 15 条贡献 4,595 分，合计 15,593 分。每张卡片都列出了该曲目贡献了多少分。"],
+      records: ["karmapp-records", "全曲成绩列表、达成情况和筛选项", "想找哪些曲子还没达标，可以把所有成绩按版本、难度或达成率筛一遍，再点进单曲看自己的成绩。"],
+      recommend: ["karmapp-recommend", "按目标评分生成的练习曲列表", "输入目标总评分，看看哪些曲子值得先练。每首歌会给出目标达成率和预估的涨分空间。"],
+      rhythm: ["karmapp-rhythm", "彩印节奏条", "音符按时间排列。跟着节奏条读每个落点，可以先数清连打的节奏，再回圆形谱面找按键位置。"],
+      annotation: ["karmapp-annotation", "AI 共建中的谱面标注入口和规则", "获资格的玩家可以提交谱面技巧标签，补充哪些曲子主要考验连打、移动或协调等动作。"]
     }
   },
   {
@@ -155,20 +160,24 @@ for (const { attribute, id, shots } of galleries) {
   const image = byId(id + "-image");
   const panel = image.closest(".feature-stage") || image.closest(".capture");
   const note = byId(id + "-caption");
+  const rhythm = id === "karmapp" && panel.querySelector(".rhythm-play");
+  const chart = id === "karmapp" && panel.querySelector(".chart-play");
   group.forEach((button, index) => button.addEventListener("click", () => {
     const previous = group.findIndex(item => item.getAttribute("aria-pressed") === "true");
     if (index === previous) return;
     const key = button.getAttribute(attribute);
     const [file, alt, caption] = shots[key];
     selectButton(group, button);
-    if (id === "karmapp" && key !== "canvas") inlineVideo.pause();
+    if (chart) stopInline();
     switchPanel(panel, Math.sign(index - previous), () => {
-      if (id === "karmapp") {
-        if (key !== "canvas") stopInline();
-        panel.querySelector(".chart-play").hidden = key !== "canvas";
-        image.closest("a").hidden = key === "canvas";
+      const recording = key === "canvas" || key === "rhythm";
+      if (chart) {
+        stopInline();
+        chart.hidden = key !== "canvas";
+        rhythm.hidden = key !== "rhythm";
+        image.closest("a").hidden = recording;
       }
-      if (key !== "canvas") {
+      if (!recording) {
         updateImage(image, file);
         image.alt = alt;
       }
@@ -280,10 +289,11 @@ function addClip(id, data) {
   recordings.set(id, url);
   if (offline) {
     buttons("[data-clip]").filter(a => a.dataset.clip === id).forEach(a => { a.href = url; });
-    if (id === "canvas") buttons("[data-inline]").forEach(a => { a.href = url; });
+    buttons("[data-inline]").filter(a => inlineClip(a) === id).forEach(a => { a.href = url; });
   }
-  if (id === "canvas" && inlineLink && waitingInline) startInline();
-  const video = byId("clip-" + id).querySelector("video");
+  if (inlineLink && inlineClip(inlineLink) === id && waitingInline) startInline();
+  const video = byId("clip-" + id)?.querySelector("video");
+  if (!video) return;
   if (reel.open && activeClip === id && (!video.src || video.readyState < 2 || video.error)) {
     startClip(id);
   }
@@ -392,7 +402,10 @@ const inlineVideo = inlinePlayer.querySelector("video");
 const inlineSeek = byId("inline-seek");
 const inlineToggle = byId("inline-toggle");
 const inlineSpeed = byId("inline-speed");
-const originalChart = inlineVideo.dataset.original || inlineVideo.getAttribute("src");
+const originalInline = new Map(buttons("[data-inline]").map(link => [link, link.href]));
+function inlineClip(link) {
+  return link.dataset.inline || "canvas";
+}
 let inlineLink;
 let waitingInline = false;
 let inlineTimer;
@@ -427,9 +440,9 @@ function resumeInline() {
 }
 function startInline(original = false) {
   clearTimeout(inlineTimer);
-  const url = original || !packed ? originalChart : recordings.get("canvas");
+  const url = original || !packed ? originalInline.get(inlineLink) : recordings.get(inlineClip(inlineLink));
   waitingInline = !url;
-  put("inline-status", "正在加载谱面…");
+  put("inline-status", "正在加载录屏…");
   if (!url) {
     inlineTimer = setTimeout(() => {
       if (!offline) startInline(true);
@@ -458,6 +471,9 @@ buttons("[data-inline]").forEach(link => link.addEventListener("click", event =>
   event.preventDefault();
   stopInline();
   inlineLink = link;
+  const poster = link.querySelector("img");
+  inlineVideo.poster = poster.src;
+  inlineVideo.setAttribute("aria-label", poster.alt);
   link.parentElement.append(inlinePlayer);
   link.hidden = true;
   inlinePlayer.hidden = false;
@@ -491,6 +507,135 @@ inlineSpeed.addEventListener("click", () => {
   put("inline-speed", slow ? "原速" : "半速");
   if (inlineVideo.paused && inlineVideo.src) resumeInline();
 });
+
+// Replay a short excerpt from the saved Composer v2 result as a simple pad diagram.
+const phraseData = byId("chromai-phrase").textContent.trim();
+const phrase = phraseData.startsWith("[") ? JSON.parse(phraseData) : [];
+const composerTabs = buttons("[data-chromai-step]");
+const composerPanels = buttons("[data-chromai-panel]");
+const phraseBoard = byId("chromai-board").getContext("2d");
+const phrasePosition = byId("chromai-position");
+const phrasePlay = byId("chromai-play");
+const phraseStart = Number(phrasePosition.min);
+const phraseEnd = Number(phrasePosition.max);
+const pads = Array.from({ length: 8 }, (_, index) => {
+  const angle = -Math.PI * 3 / 8 + index * Math.PI / 4;
+  return { x: 320 + 137 * Math.cos(angle), y: 218 + 137 * Math.sin(angle) };
+});
+const noteColors = { tap: "#efa5b7", hold: "#f4cb72", slide: "#93baff" };
+let phraseTime = phraseStart;
+let phraseFrame = 0;
+let phraseOrigin;
+
+function shapeCircle(x, y, radius, color) {
+  phraseBoard.beginPath();
+  phraseBoard.arc(x, y, radius, 0, Math.PI * 2);
+  phraseBoard.fillStyle = color;
+  phraseBoard.fill();
+}
+
+function boardLabel(text, x, y, font, color) {
+  phraseBoard.fillStyle = color;
+  phraseBoard.font = font;
+  phraseBoard.textAlign = "center";
+  phraseBoard.textBaseline = "middle";
+  phraseBoard.fillText(text, x, y);
+}
+
+function drawPhrase() {
+  if (!phraseBoard) return;
+  const board = phraseBoard;
+  board.clearRect(0, 0, 640, 440);
+  shapeCircle(320, 218, 109, "#19263f");
+  const active = phrase.filter(note => note.time <= phraseTime && phraseTime < (note.end || note.time + .2));
+  active.filter(note => note.kind === "slide").forEach(note => {
+    const head = pads[note.key - 1];
+    const end = pads[note.destination - 1];
+    const progress = Math.max(0, (phraseTime - note.trace) / (note.end - note.trace));
+    board.strokeStyle = noteColors.slide;
+    board.lineWidth = 4;
+    board.setLineDash([6, 8]);
+    board.beginPath();
+    board.moveTo(head.x, head.y);
+    board.lineTo(end.x, end.y);
+    board.stroke();
+    board.setLineDash([]);
+    shapeCircle(head.x + (end.x - head.x) * progress, head.y + (end.y - head.y) * progress, 9, noteColors.slide);
+  });
+  pads.forEach(({ x, y }, index) => {
+    const key = index + 1;
+    const hit = active.find(note => note.key === key || note.destination === key);
+    shapeCircle(x, y, 27, hit ? noteColors[hit.kind] : "#26354f");
+    boardLabel(key, x, y + 1, "bold 22px Arial", hit ? "#141e31" : "#d6def2");
+  });
+  const slide = active.find(note => note.kind === "slide");
+  const hold = active.find(note => note.kind === "hold");
+  const tap = active.find(note => note.kind === "tap");
+  const action = slide ? "从 " + slide.key + " 滑到 " + slide.destination + " 号键" : tap ? "点击 " + tap.key + " 号键" : hold ? "长按 " + hold.key + " 号键" : "八个按键位置";
+  boardLabel(action, 320, 210, '600 26px "Microsoft YaHei", sans-serif', "#f2f5fd");
+  if (slide && hold) boardLabel("同时长按 " + hold.key + " 号键", 320, 246, '20px "Microsoft YaHei", sans-serif', noteColors.hold);
+  else if (!active.length) boardLabel("亮起时操作", 320, 247, '20px "Microsoft YaHei", sans-serif', "#abb8d4");
+  [
+    ["点击", 205, noteColors.tap], ["长按", 320, noteColors.hold], ["滑动", 435, noteColors.slide]
+  ].forEach(([label, x, color]) => {
+    shapeCircle(x - 31, 408, 6, color);
+    boardLabel(label, x + 4, 409, '18px "Microsoft YaHei", sans-serif', "#d6def2");
+  });
+}
+
+function seekPhrase(time) {
+  phraseTime = time;
+  phrasePosition.value = time;
+  put("chromai-time", time.toFixed(2) + " 秒");
+  drawPhrase();
+}
+function pausePhrase() {
+  cancelAnimationFrame(phraseFrame);
+  phraseFrame = 0;
+  phraseOrigin = undefined;
+  phrasePlay.textContent = phraseTime >= phraseEnd ? "重播片段" : "播放片段";
+}
+function advancePhrase(now) {
+  if (phraseOrigin === undefined) phraseOrigin = now - (phraseTime - phraseStart) * 1000;
+  seekPhrase(Math.min(phraseEnd, phraseStart + (now - phraseOrigin) / 1000));
+  if (phraseTime >= phraseEnd) pausePhrase();
+  else phraseFrame = requestAnimationFrame(advancePhrase);
+}
+phrasePlay.addEventListener("click", () => {
+  if (phraseFrame) return pausePhrase();
+  if (phraseTime >= phraseEnd) seekPhrase(phraseStart);
+  phrasePlay.textContent = "暂停";
+  phraseFrame = requestAnimationFrame(advancePhrase);
+});
+phrasePosition.addEventListener("input", () => {
+  phraseOrigin = undefined;
+  seekPhrase(phrasePosition.valueAsNumber);
+});
+
+function selectComposerStep(step) {
+  const previous = composerTabs.findIndex(tab => tab.getAttribute("aria-pressed") === "true");
+  const index = composerTabs.findIndex(tab => tab.dataset.chromaiStep === step);
+  if (index === previous) return;
+  pausePhrase();
+  selectButton(composerTabs, composerTabs[index]);
+  // Keep each panel's existing capture link and its shared zoom behavior.
+  // Focus the associated tab before hiding a panel containing the action button.
+  composerTabs[index].focus({ preventScroll: true });
+  switchPanel(document.querySelector(".chromai-stage"), Math.sign(index - previous), () => {
+    composerPanels.forEach(panel => { panel.hidden = panel.dataset.chromaiPanel !== step; });
+    if (step === "play") drawPhrase();
+  });
+}
+composerTabs.forEach(tab => tab.addEventListener("click", () => selectComposerStep(tab.dataset.chromaiStep)));
+buttons("[data-chromai-next]").forEach(button => button.addEventListener("click", () => {
+  selectComposerStep(button.dataset.chromaiNext);
+}));
+buttons("[data-phrase-time]").forEach(button => button.addEventListener("click", () => {
+  seekPhrase(Number(button.dataset.phraseTime) + .001);
+  selectComposerStep("play");
+}));
+window.addEventListener("hashchange", pausePhrase);
+drawPhrase();
 
 showRoute();
 document.documentElement.classList.add("ready");

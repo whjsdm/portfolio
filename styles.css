@@ -289,8 +289,54 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
 .feature-stage { display: grid; place-items: center; min-height: min(54vh, 530px); }
 .chart-play { width: min(100%, 435px, 49vh); padding: 4%; font-size: 15px; }
 #karmapp .demo { container-type: inline-size; }
-#karmapp .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
-#karmapp .seg button { padding-inline: 0; font-size: clamp(12px, 4.2cqw, 14px); white-space: nowrap; }
+.feature-nav { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid #d8d9d1; }
+#karmapp .feature-nav .seg { display: grid; grid-template-columns: 5em repeat(3, minmax(0, 1fr)); gap: 2px; margin-bottom: 4px; }
+.feature-nav .seg > span { font-size: 12px; color: var(--muted); }
+#karmapp .seg button { padding-inline: 0; font-size: clamp(11px, 4cqw, 14px); white-space: nowrap; }
+.rhythm-play { width: 100%; max-width: 530px; padding: 3.5%; border-radius: 16px; }
+.feature-stage:has(.rhythm-play:not([hidden])) { min-height: 0; padding-block: 14px; }
+.rhythm-play [data-inline] img, .rhythm-play #inline-player video { aspect-ratio: 1000 / 142; border-radius: 6px; }
+.karmapp-toolbox {
+  grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: 1fr auto; align-items: center;
+  gap: 24px; margin-top: 34px; padding: clamp(20px,3vw,34px); border-top: 1px solid var(--rule);
+}
+.karmapp-toolbox h2 { font-size: 22px; margin-bottom: 8px; }
+.karmapp-toolbox p { max-width: 32em; color: var(--muted); }
+.karmapp-toolbox .capture { width: min(190px, 34vw); }
+.karmapp-toolbox .capture img { max-height: 340px; }
+.karmapp-toolbox .capture > span { right: 2px; padding: 4px 8px; font-size: 12px; }
+.chromai-demo { background: #edf0f2; }
+.chromai-demo h2 { margin-bottom: 13px; }
+.chromai-demo .chromai-nav { justify-content: start; margin-bottom: 16px; }
+.chromai-stage > div > p:first-child, .chromai-song + p { font-size: 14px; color: #43535b; margin-bottom: 13px; line-height: 1.7; }
+.chromai-stage [data-chromai-next] { margin-top: 16px; }
+.chromai-song {
+  display: flex; gap: 11px; align-items: center; border-radius: 12px; padding: 10px 12px;
+  margin-bottom: 12px; background: #fff; color: #273343;
+}
+.song-note { background: #dee5fc; color: #334b9b; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; font-size: 22px; }
+.chromai-song div span { display: block; color: var(--muted); font-size: 12px; }
+.chromai-player { background: #111a2d; border-radius: 14px; padding: 2px 12px 12px; color: white; }
+#chromai-board { display: block; width: 100%; height: auto; }
+.chromai-transport { display: flex; align-items: center; gap: 9px; }
+.chromai-transport button { color: white; border-color: #6a7d9a; padding-inline: 11px; flex-shrink: 0; }
+.chromai-transport button:hover { border-color: white; }
+.chromai-transport output { font: 12px var(--mono); white-space: nowrap; }
+#chromai-position { margin: 0; flex: 1; min-width: 0; accent-color: #98abea; }
+.chromai-review-points { display: grid; gap: 8px; margin-top: 14px; }
+.chromai-review-points button {
+  text-align: left; padding: 9px 12px; border-radius: 9px; border: 1px solid #ccd7e4;
+  background: #f9fbff; color: #273343; font-size: 14px;
+}
+.chromai-review-points button:hover { border-color: #566db2; }
+.chromai-review-points span { display: block; margin-top: 2px; color: #465465; font-size: 13px; }
+@media (max-width: 540px) {
+  .karmapp-toolbox { grid-template-columns: 1fr; gap: 12px; padding-inline: 0; }
+  .karmapp-toolbox .capture { width: min(100%, 220px); justify-self: center; }
+  .karmapp-toolbox .capture img { max-height: 315px; }
+  .chromai-demo .chromai-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .chromai-demo .chromai-nav button { padding-inline: 0; }
+}
 .demo-note, .source-note { margin-top: 20px; font-size: 14px; line-height: 1.75; }
 .source-note { margin-top: 12px; color: var(--muted); font-size: 13px; }
 .simulation .seg { justify-content: start; }
