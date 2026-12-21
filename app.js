@@ -142,7 +142,9 @@ const galleries = [
       select: ["karmabp-select", "机厅选择界面", "选择目标机厅，查看对应的币价。"],
       amount: ["karmabp-amount", "选币数量界面", "根据余额与币价选择所需币数。"],
       confirm: ["karmabp-confirm", "订单确认界面", "确认机厅、币价、数量和金额等订单信息。"],
-      queue: ["karmabp-queue", "出币排队界面", "查看取币队列位置和预计等待时间，或退出队列。"]
+      queue: ["karmabp-queue", "出币排队界面", "查看取币队列位置和预计等待时间，或退出队列。"],
+      qrcode: ["karmabp-qrcode", "Karmabp 取币二维码和已取币按钮", "排到后会显示取币二维码。在自助机扫码领币，再点「已取币」。图中为演示用码。"],
+      result: ["karmabp-result", "Karmabp 校验成功，显示实取 50 币和扣款 12.50 元", "系统校验后显示实取数量和扣款金额。这笔测试订单实取 50 币，扣款 ¥12.50。"]
     }
   },
   {

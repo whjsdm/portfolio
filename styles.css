@@ -329,6 +329,11 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
 .seg button:hover { color: var(--ink); background: #ffffff7d; }
 .seg button[aria-pressed=true] { background: var(--ink); color: white; }
 .demo .seg { margin-bottom: 24px; justify-content: center; }
+#karmabp .demo { container-type: inline-size; }
+#karmabp .seg button { padding-inline: 10px; }
+@container (max-width: 425px) {
+  #karmabp .seg button { flex: 0 0 calc((100% - 15px) / 4); padding-inline: 0; }
+}
 .feature-stage { display: grid; place-items: center; min-height: min(54vh, 530px); }
 .chart-play { width: min(100%, 435px, 49vh); padding: 4%; font-size: 15px; }
 #karmapp .demo { container-type: inline-size; }
