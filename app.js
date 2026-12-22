@@ -151,8 +151,10 @@ const galleries = [
     attribute: "data-review-shot",
     id: "review",
     shots: {
-      review: ["handreview-actual-review", "手元复盘工作台同步回放与人工标记", "原片与谱面同步到第 60 帧，核对候选音符的局部光效。"],
-      calibration: ["handreview-calibration", "八点校准界面", "标记八个判定点，让谱面的位置对应到原片中的击打区域。"]
+      workbench: ["handreview-platform-workbench", "新版手元分析工作台总览", "本地工作台统一管理录像、复核批次及训练和验证入口。"],
+      calibration: ["handreview-platform-calibration", "实机录像与八点扭正预览", "对照内屏的八个判定点校正透视，让识别结果对应到录像中的按键区域。"],
+      recognition: ["handreview-platform-recognition", "实机录像的自动识别结果与候选失误卡片", byId("review-caption").textContent],
+      "canvas-playback": ["handreview-platform-canvas", "实机录像与 Canvas 谱面同步回放", "左边是原片，右边是同一时刻的谱面。对齐后，拖动原片进度就能同步查看音符。"]
     }
   }
 ];
