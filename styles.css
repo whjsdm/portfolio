@@ -198,7 +198,7 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
   background: repeating-radial-gradient(ellipse 67% 105% at 50% 135%, transparent 0 18px, #e6b57546 18.5px, transparent 19.5px 23px);
   mask-image: linear-gradient(transparent 10%, #000 90%);
 }
-.scores:hover .open, .review:hover .open { background: white; color: var(--ink); }
+.scores:hover .open, .work:hover .review .open { background: white; color: var(--ink); }
 .phones { inset: 0; }
 .phones .device { width: 35%; top: 40%; left: 11%; padding: 1.2%; }
 .phones .device + .device { top: 26%; left: 48%; }
@@ -210,7 +210,33 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(120deg, transparent 35%, #fff2 35.2%, transparent 61%, #fff2 61.2%, transparent 80%);
 }
-.review { color: white; background: linear-gradient(145deg, #212336, #44436a 58%, #8c8bbb); }
+.review {
+  color: #f5fcfa;
+  background: radial-gradient(ellipse at 88% 87%, #438988 0, #254b4a 37%, transparent 73%),
+    linear-gradient(120deg, #112726 15%, #183432 64%, #2e5857);
+}
+.review::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(108deg, transparent 0 27px, #b4eeeb17 28px, transparent 29px);
+  mask-image: linear-gradient(130deg, transparent 26%, #000 95%);
+}
+.review .cover-head span { color: #c7e7e0; opacity: 1; }
+.review .open { z-index: 2; background: #122c2caa; border-color: #c1e7e483; }
+.review-cover-art { inset: 0; pointer-events: none; }
+.review-cover-camera, .review-cover-chart {
+  position: absolute; overflow: hidden; aspect-ratio: 1;
+  border: 1px solid #a0d9d07a; background: #081312;
+  box-shadow: 0 16px 32px #061410a6;
+}
+.review-cover-camera img, .review-cover-chart img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.review-cover-camera {
+  top: 20%; right: 3%; width: 54%; border-radius: 4.4cqw;
+  transform: rotate(8deg);
+}
+.review-cover-chart {
+  top: 43%; left: 14.5%; width: 32%; border-radius: 3.2cqw;
+  transform: rotate(-10deg);
+}
 .charts {
   background: radial-gradient(ellipse at 84% 27%, #526099 0, #394571 32%, transparent 68%),
     linear-gradient(120deg, #171b33 16%, #252c50 68%, #323960);
@@ -245,7 +271,6 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
   left: 8%; top: 34%; width: 84%; border-radius: 2cqw; overflow: hidden;
   background: #f3f4f6; box-shadow: 0 4px 16px #070e2319, 0 20px 48px #070e2340;
 }
-.review .desktop-shot { background: #181920; }
 .bot { background: linear-gradient(120deg, #cadbc9, #8ab99f); color: #1e392e; }
 .conversation { top: 39%; left: 13%; width: 74%; display: grid; gap: 2.2cqw; font-size: 3cqw; }
 .conversation span {
@@ -381,6 +406,13 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
 }
 .demo-note, .source-note { margin-top: 20px; font-size: 14px; line-height: 1.75; }
 .source-note { margin-top: 12px; color: var(--muted); font-size: 13px; }
+.review-demo { align-self: start; background: #e8efeb; }
+.review-demo h2 { margin-bottom: 16px; }
+.review-demo .seg { justify-content: start; margin-bottom: 14px; }
+.review-demo .capture img { border: 1px solid #cadad1; }
+.review-engineering { margin-top: 22px; padding-top: 13px; border-top: 1px solid var(--rule); }
+.review-engineering summary { cursor: pointer; font-size: 14px; font-weight: 650; }
+.review-engineering p { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.75; }
 .simulation .seg { justify-content: start; }
 .small { padding: 0 16px; min-height: 42px; font-size: 14px; }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; }

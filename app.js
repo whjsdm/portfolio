@@ -151,10 +151,8 @@ const galleries = [
     attribute: "data-review-shot",
     id: "review",
     shots: {
-      workbench: ["handreview-platform-workbench", "新版手元分析工作台总览", "本地工作台统一管理录像、复核批次及训练和验证入口。"],
-      calibration: ["handreview-platform-calibration", "实机录像与八点扭正预览", "对照内屏的八个判定点校正透视，让识别结果对应到录像中的按键区域。"],
-      recognition: ["handreview-platform-recognition", "实机录像的自动识别结果与候选失误卡片", byId("review-caption").textContent],
-      "canvas-playback": ["handreview-platform-canvas", "实机录像与 Canvas 谱面同步回放", "左边是原片，右边是同一时刻的谱面。对齐后，拖动原片进度就能同步查看音符。"]
+      playback: ["handreview-player", "手元复盘播放器左侧显示机台原片，右侧显示同步的 Canvas 谱面", byId("review-caption").textContent],
+      finding: ["handreview-player-result", "手元复盘在原片第 3253 帧核对 MISS 与对应谱面位置", "在识别列表里点一条 MISS，播放器会跳到对应原帧，方便对照谱面核对。"]
     }
   }
 ];

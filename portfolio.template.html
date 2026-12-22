@@ -86,11 +86,14 @@
         </a>
         <a class="work" data-type="ai" href="#review">
           <div class="cover review">
-            <div class="cover-head"><h3>音游录像复盘</h3><span>自动识别与批次复核</span></div>
-            <div class="cover-art desktop-shot" aria-hidden="true"><img src="assets/handreview-platform-canvas.webp" alt="" loading="lazy" width="1360" height="530"></div>
+            <div class="cover-head"><h3>音游录像复盘</h3><span>原片与谱面同步回放</span></div>
+            <div class="cover-art review-cover-art" aria-hidden="true">
+              <div class="review-cover-camera"><img src="assets/handreview-cover-camera.webp" alt="" loading="lazy" width="890" height="890"></div>
+              <div class="review-cover-chart"><img src="assets/handreview-cover-chart.webp" alt="" loading="lazy" width="452" height="452"></div>
+            </div>
             <span class="open"><span class="arrow northeast"></span></span>
           </div>
-          <div class="work-meta"><strong>个人项目</strong><span>从一段机台录像找出值得回看的失误，再逐帧核对。</span></div>
+          <div class="work-meta"><strong>个人项目</strong><span>打完一局，把按键动作和屏幕上的音符放在一起看。</span></div>
         </a>
         <a class="work" data-type="ai" href="#chromai">
           <div class="cover charts">
@@ -273,29 +276,32 @@
       <div class="case-copy">
         <p class="eyebrow">个人项目 · 产品与开发<span class="slash">/</span>2026.08 — 2026.12</p>
         <h1 id="review-title" tabindex="-1">音游录像分析与复盘平台</h1>
-        <p class="lead">打完一局，直接找到值得回看的几秒。</p>
-        <p>导入一段机台录像，标出屏幕上的八个判定点，工作台就会扫描这一局，把疑似掉分和失误整理成待核对的时间点和卡片。玩家可以跳回原帧，结合谱面查看当时该按哪个键。</p>
+        <p class="lead">这一拍怎么打？把录像和谱面放在一起看。</p>
+        <p>这是给音游玩家用的手元复盘工具。导入机台录像并选好谱面后，左边回放当时的操作，右边显示同一时刻的音符。遇到没打顺的片段，可以放慢速度，停在那一帧对照。</p>
         <dl class="facts">
-          <div><dt>自动识别</dt><dd>跟踪中央分数、判定文字和按键附近的光效。发现疑似掉分时，回查前后几帧，把短暂的失误也列入候选。</dd></div>
-          <div><dt>回放复核</dt><dd>在 Canvas 回放里对照原片和谱面，也可把候选卡片成批送审，排除遮挡等造成的误标。</dd></div>
-          <div><dt>积累样本</dt><dd>我把录像、标注、复核和训练验证串到同一个本地工作台。通过审核的样本可以复用，并按原始录像分开训练和验证数据。</dd></div>
+          <div><dt>同步回放</dt><dd>原片和 Canvas 谱面共用时间轴。拖到想看的位置，就能对照当时的按键、长按和滑轨。</dd></div>
+          <div><dt>按帧回看</dt><dd>支持半速、四分之一速播放和跳转到指定原帧，便于核对出手时机和连续动作。</dd></div>
+          <div><dt>识别线索</dt><dd>结合分数变化、判定字和局部光效寻找候选失误，供玩家回看原片时核对。</dd></div>
         </dl>
         <p class="stack">Python / PyTorch / ONNX Runtime / OpenCV / TypeScript / Canvas 2D</p>
-        <a class="button primary" href="assets/handreview-interface.mp4" data-clip="review"><span class="play-icon"></span>观看实机识别录屏</a>
+        <a class="button primary" href="assets/handreview-interface.mp4" data-clip="review"><span class="play-icon"></span>观看手元复盘演示</a>
+        <details class="review-engineering">
+          <summary>开发与训练</summary>
+          <p>我搭建了内部的八点校准、数据复核、训练与验证和训练集融合工具。开发者用这些能力生成、审核和合并样本，并按原始录像划分训练与验证数据。</p>
+        </details>
       </div>
-      <section class="demo" aria-label="手元复盘工作台">
-        <div class="seg" role="group" aria-label="切换复盘界面">
-          <button type="button" data-review-shot="workbench" aria-pressed="false">工作台</button>
-          <button type="button" data-review-shot="calibration" aria-pressed="false">八点校准</button>
-          <button type="button" data-review-shot="recognition" aria-pressed="true">识别结果</button>
-          <button type="button" data-review-shot="canvas-playback" aria-pressed="false">谱面回放</button>
+      <section class="demo review-demo" aria-labelledby="review-demo-title">
+        <h2 id="review-demo-title">手元复盘</h2>
+        <div class="seg" role="group" aria-label="切换手元复盘示例">
+          <button type="button" data-review-shot="playback" aria-pressed="true">同步回放</button>
+          <button type="button" data-review-shot="finding" aria-pressed="false">失误定位</button>
         </div>
-        <a class="capture wide" href="assets/handreview-platform-recognition.webp" target="_blank" rel="noopener">
-          <img id="review-image" src="assets/handreview-platform-recognition.webp" alt="实机录像的自动识别结果与候选失误卡片" width="1440" height="900" loading="lazy">
+        <a class="capture wide" href="assets/handreview-player.webp" target="_blank" rel="noopener">
+          <img id="review-image" src="assets/handreview-player.webp" alt="手元复盘播放器左侧显示机台原片，右侧显示同步的 Canvas 谱面" width="1284" height="622" loading="lazy">
           <span>放大查看 <span class="arrow northeast"></span></span>
         </a>
-        <p class="demo-note" id="review-caption" aria-live="polite">这局生成了 43 张候选卡片，并列出 55 段疑似掉分。可按帧号回看原片核对。</p>
-        <p class="source-note">新版工作台本地运行实录，素材来自《系ぎて》DX Re:MASTER。平台给出的候选与逐音符对应关系均需人工复核。</p>
+        <p class="demo-note" id="review-caption" aria-live="polite">左侧是机台录像，右侧是同一时刻的谱面。可以放慢滑动动作，核对手什么时候按下、往哪个方向滑。</p>
+        <p class="source-note">《系ぎて》DX Re:MASTER · 实机录像与本地播放器</p>
       </section>
     </article>
     <article class="case" id="chromai" aria-labelledby="chromai-title">
@@ -463,8 +469,8 @@
     <p>本地运行录屏。从选机厅、下单、排队领码到确认取币、校验结算和查看消费记录。使用测试余额和演示用码。</p>
   </div>
   <div class="clip" id="clip-review" hidden>
-    <video controls playsinline preload="none" poster="assets/handreview-platform-recognition.webp" aria-label="新版工作台的实机录像校准及自动识别结果录屏" src="assets/handreview-interface.mp4"></video>
-    <p>本地运行录屏。展示实机录像的八点校准、候选卡片、疑似掉分时间段和同步谱面回放。</p>
+    <video controls playsinline preload="none" poster="assets/handreview-player.webp" aria-label="手元复盘的原片与谱面同步回放操作录屏" src="assets/handreview-interface.mp4"></video>
+    <p>先以半速对照原片和谱面，再点一条 MISS 跳回对应的原片帧。</p>
   </div>
   <div class="media-status"><span id="video-status" role="status"></span><button type="button" id="retry" hidden>重试</button><a id="source-video" target="_blank" rel="noopener">打开原片 ↗</a></div>
 </dialog>
