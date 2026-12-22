@@ -211,32 +211,26 @@ h2 { font-size: clamp(28px, 2.3vw, 36px); line-height: 1.3; letter-spacing: -.04
   background: linear-gradient(120deg, transparent 35%, #fff2 35.2%, transparent 61%, #fff2 61.2%, transparent 80%);
 }
 .review {
-  color: #f5fcfa;
-  background: radial-gradient(ellipse at 88% 87%, #438988 0, #254b4a 37%, transparent 73%),
-    linear-gradient(120deg, #112726 15%, #183432 64%, #2e5857);
+  color: #f8fafb;
+  background: #141821;
 }
-.review::before {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(108deg, transparent 0 27px, #b4eeeb17 28px, transparent 29px);
-  mask-image: linear-gradient(130deg, transparent 26%, #000 95%);
+.review::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #141821 0%, #141821 25%, #141821ef 35%, #14182175 53%, #14182100 73%),
+    linear-gradient(0deg, #13172277 0%, #13172200 35% 83%, #13172245 100%);
 }
-.review .cover-head span { color: #c7e7e0; opacity: 1; }
-.review .open { z-index: 2; background: #122c2caa; border-color: #c1e7e483; }
-.review-cover-art { inset: 0; pointer-events: none; }
-.review-cover-camera, .review-cover-chart {
-  position: absolute; overflow: hidden; aspect-ratio: 1;
-  border: 1px solid #a0d9d07a; background: #081312;
-  box-shadow: 0 16px 32px #061410a6;
+.review .cover-head {
+  position: absolute; left: 6%; top: 35%;
+  padding: 0; max-width: 68%;
 }
-.review-cover-camera img, .review-cover-chart img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.review-cover-camera {
-  top: 20%; right: 3%; width: 54%; border-radius: 4.4cqw;
-  transform: rotate(8deg);
+.review .cover-head span { margin-top: .55em; color: #e0e4ec; opacity: 1; }
+.review .open { z-index: 2; background: #141821a8; border-color: #dce4f480; }
+.review-cover-art { inset: 0 0 0 28%; pointer-events: none; }
+.review-cover-art img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 57% 46%;
 }
-.review-cover-chart {
-  top: 43%; left: 14.5%; width: 32%; border-radius: 3.2cqw;
-  transform: rotate(-10deg);
-}
+.work:hover .review-cover-art { translate: none; }
 .charts {
   background: radial-gradient(ellipse at 84% 27%, #526099 0, #394571 32%, transparent 68%),
     linear-gradient(120deg, #171b33 16%, #252c50 68%, #323960);

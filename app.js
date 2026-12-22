@@ -152,7 +152,7 @@ const galleries = [
     id: "review",
     shots: {
       playback: ["handreview-player", "手元复盘播放器左侧显示机台原片，右侧显示同步的 Canvas 谱面", byId("review-caption").textContent],
-      finding: ["handreview-player-result", "手元复盘在原片第 3253 帧核对 MISS 与对应谱面位置", "在识别列表里点一条 MISS，播放器会跳到对应原帧，方便对照谱面核对。"]
+      finding: ["handreview-player-result", "手元复盘在原片第 9901 帧核对 MISS 与对应谱面位置", "原片第 9901 帧的右侧可以看到 MISS，谱面上可对照发生失误的位置。"]
     }
   }
 ];
