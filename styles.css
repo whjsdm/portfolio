@@ -645,6 +645,12 @@ dialog.closing { pointer-events: none; }
   #reel .seg { gap: 2px; }
   #reel .seg button { font-size: clamp(12px, 3.3vw, 14px); padding-inline: 2.2vw; }
   #reel video { height: min(63dvh, 128vw); }
+  #reel #clip-review video[data-layout="portrait"] {
+    height: auto; aspect-ratio: 3 / 5; max-height: 65dvh;
+    background: #131922;
+  }
+  #review .review-demo .seg button, #reel .close { min-height: 44px; }
+  #reel .close { min-width: 44px; }
   #clip-canvas video { height: min(63dvh, 94vw); }
   .chart-play { font-size: 14px; }
   .feature-stage { min-height: min(54vh, 112vw); }

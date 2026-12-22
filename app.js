@@ -286,6 +286,14 @@ function statusMessage(text, retry = false) {
   put("video-status", text);
   byId("retry").hidden = !retry;
 }
+function clipMedia(id, video) {
+  const portrait = video.dataset.portrait && matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+  return {
+    key: portrait ? id + "-portrait" : id,
+    url: portrait ? video.dataset.portrait : video.dataset.original,
+    layout: portrait ? "portrait" : "landscape"
+  };
+}
 function addClip(id, data) {
   const url = mediaUrl(data, "video/mp4");
   recordings.set(id, url);
@@ -294,17 +302,19 @@ function addClip(id, data) {
     buttons("[data-inline]").filter(a => inlineClip(a) === id).forEach(a => { a.href = url; });
   }
   if (inlineLink && inlineClip(inlineLink) === id && waitingInline) startInline();
-  const video = byId("clip-" + id)?.querySelector("video");
-  if (!video) return;
-  if (reel.open && activeClip === id && (!video.src || video.readyState < 2 || video.error)) {
-    startClip(id);
+  if (!reel.open || !activeClip) return;
+  const video = byId("clip-" + activeClip).querySelector("video");
+  if (clipMedia(activeClip, video).key === id && (!video.src || video.readyState < 2 || video.error)) {
+    startClip(activeClip);
   }
 }
 function startClip(id, original = false) {
   clearTimeout(waitTimer);
   const video = byId("clip-" + id).querySelector("video");
-  const fallback = video.dataset.original;
-  const url = original || !packed ? fallback : recordings.get(id);
+  const media = clipMedia(id, video);
+  const direct = original || !packed || (!offline && video.hasAttribute("data-stream"));
+  const url = direct ? media.url : recordings.get(media.key);
+  video.dataset.layout = media.layout;
   if (!url) {
     statusMessage("录屏正在加载，稍后自动播放…");
     waitTimer = setTimeout(() => {
@@ -366,7 +376,7 @@ function playClip(id, source) {
       video.pause();
     } else {
       byId("source-video").hidden = offline;
-      byId("source-video").href = video.dataset.original;
+      byId("source-video").href = clipMedia(id, video).url;
     }
   }
   if (!reel.open) expand(reel, source);

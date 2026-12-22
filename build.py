@@ -19,9 +19,12 @@ ASSETS = ROOT / 'assets'
 CLIPS = {
     'canvas': ('karmapp-canvas', 376, 25, 28),
     'bp': ('karmabp-interface', 344, 15, 26),
-    'review': ('handreview-interface', 832, 14, 27),
     'rhythm': ('karmapp-rhythm', 800, 24, 25),
     'chromai': ('chromai-native-preview', 464, 25, 25),
+}
+STREAMED_CLIPS = {
+    'review': 'handreview-interface.mp4',
+    'review-portrait': 'handreview-interface-mobile.mp4',
 }
 
 
@@ -81,7 +84,8 @@ def write_page(dest, html, shots, assets):
         return f'<script>{fn}("{key}","{data}")</script>\n'
 
     parts = [payload('addShot', s, s + '.webp') for s in shots]
-    parts += [payload('addClip', key, clip[0] + '.mp4') for key, clip in CLIPS.items()]
+    movie_names = {key: clip[0] + '.mp4' for key, clip in CLIPS.items()} | STREAMED_CLIPS
+    parts += [payload('addClip', key, filename) for key, filename in movie_names.items() if filename in assets]
     content = html.replace('<!-- media -->', ''.join(parts)).encode('utf-8')
     dest.write_bytes(content)
     print(dest.name, len(content), 'bytes / gzip', len(gzip.compress(content)))
@@ -101,4 +105,5 @@ if __name__ == '__main__':
     print('Preview images', sum(len(data) for file, data in assets.items() if file.endswith('.webp')))
     write_page(ROOT / 'index.html', template, shots, assets)
     if args.offline:
-        write_page(args.offline, template, shots, {p.name: p.read_bytes() for p in paths})
+        offline_paths = paths + [ASSETS / filename for filename in STREAMED_CLIPS.values()]
+        write_page(args.offline, template, shots, {p.name: p.read_bytes() for p in offline_paths})
