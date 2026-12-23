@@ -68,7 +68,7 @@ def markup():
 
     html = re.sub(r'<img [^>]*src="assets/([\w-]+)\.webp"[^>]*>', prepare_image, html)
     html = re.sub(r'poster="assets/([\w-]+)\.webp"', r'data-cover="\1"', html)
-    html = re.sub(r'src="(assets/[\w-]+\.mp4)"', r'data-original="\1"', html)
+    html = re.sub(r'src="(assets/[\w-]+\.mp4(?:\?[^"]*)?)"', r'data-original="\1"', html)
     html = html.replace('<script src="app.js"></script>', '<script>\n' + js + '\n</script>\n<!-- media -->')
     # First the hero, then the project covers and remaining gallery images.
     shots = list(dict.fromkeys(re.findall(r'data-shot="([\w-]+)"', html)))
